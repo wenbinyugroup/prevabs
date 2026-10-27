@@ -1,3 +1,6 @@
+<!-- Variant of share/examples/ex_airfoil_dspar (web arc curvature 0->0.1,
+     p8 0.2->0.25, p3 0.6->0.55, lyp_te 43:8->43:6, lyp_le 51->45 deg).
+     Regression: same trimLayerCurveEndsToCaps cap-side flip (layer 2 tail). -->
 <cross_section name="dspar_section" format="1">
 
     <include>
@@ -23,11 +26,11 @@
             <reverse>1</reverse>
         </line>
 
-        <point name="p3" on="ln_af" by="x2" which="top">0.65</point>
-        <point name="p4" on="ln_af" by="x2" which="bottom">0.65</point>
+        <point name="p3" on="ln_af" by="x2" which="top">0.55</point>
+        <point name="p4" on="ln_af" by="x2" which="bottom">0.6</point>
 
-        <point name="p7" on="ln_af" by="x2" which="top">0.15</point>
-        <point name="p8" on="ln_af" by="x2" which="bottom">0.2</point>
+        <point name="p7" on="ln_af" by="x2" which="top">0.2</point>
+        <point name="p8" on="ln_af" by="x2" which="bottom">0.25</point>
 
         <!-- Main spar -->
         <line name="line_spar_c">
@@ -37,7 +40,7 @@
         <line name="line_spar_web_aft" type="arc">
             <start>p3</start>
             <end>p4</end>
-            <curvature>0</curvature>
+            <curvature>0.1</curvature>
             <side>right</side>
             <direction>ccw</direction>
         </line>
@@ -54,7 +57,7 @@
         </line>
 
         <!-- Filling part -->
-        <point name="pfte1">0.45 0</point>
+        <point name="pfte1">0.5 0</point>
 
     </baselines>
 
@@ -67,18 +70,18 @@
         </layup>
 
         <layup name="lyp_spar">
-            <layer lamina="AS4 12k/E7K8_0.0054">-34:10</layer>
+            <layer lamina="AS4 12k/E7K8_0.0054">-34:8</layer>
             <layer lamina="AS4 12k/E7K8_0.0054">51:8</layer>
             <layer lamina="AS4 12k/E7K8_0.0054">57:8</layer>
             <layer lamina="AS4 12k/E7K8_0.0054">-48:8</layer>
         </layup>
 
         <layup name="lyp_le">
-            <layer lamina="T700 24K/E765_0.0056">51:1</layer>
+            <layer lamina="T700 24K/E765_0.0056">45:1</layer>
         </layup>
 
         <layup name="lyp_te">
-            <layer lamina="T650-35 12k/976_0.0052">43:8</layer>
+            <layer lamina="T650-35 12k/976_0.0052">43:6</layer>
         </layup>
 
     </layups>

@@ -528,7 +528,14 @@ void trimLayerCurveEndsToCaps(
   // endpoint to that first fold vertex lands it OUTSIDE the cap segment and
   // breaks splitFaceByPolyline. Instead skip the whole non-interior prefix and
   // cross the segment that enters the interior; the fold vertices are dropped.
-  const double begin_sign = (beginPerp(c.points.back()) >= 0.0) ? 1.0 : -1.0;
+  // Interior side of each cap, judged LOCALLY from the bounding curves' first
+  // vertex past that cap (inner and shell both start on it). The curve's far
+  // endpoint is not a safe reference: a curve that wraps around (e.g. a D-spar
+  // skin around the LE) can end beyond the other cap's infinite line, which
+  // flips the sign and keeps exterior overshoot vertices.
+  const double begin_ref =
+      beginPerp(inner.points[1]) + beginPerp(shell.points[1]);
+  const double begin_sign = (begin_ref >= 0.0) ? 1.0 : -1.0;
   std::size_t head_in = 0;
   while (head_in < m
          && beginPerp(c.points[head_in]) * begin_sign <= merge_tol) {
@@ -568,7 +575,10 @@ void trimLayerCurveEndsToCaps(
   }
 
   // Tail: symmetric — land where the curve LAST leaves the interior.
-  const double end_sign = (endPerp(c.points.front()) >= 0.0) ? 1.0 : -1.0;
+  const double end_ref =
+      endPerp(inner.points[inner.points.size() - 2])
+      + endPerp(shell.points[shell.points.size() - 2]);
+  const double end_sign = (end_ref >= 0.0) ? 1.0 : -1.0;
   std::size_t tail_in = m;
   while (tail_in > 0
          && endPerp(c.points[tail_in - 1]) * end_sign <= merge_tol) {
