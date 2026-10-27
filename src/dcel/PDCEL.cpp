@@ -571,6 +571,15 @@ PDCELVertex *PDCEL::splitEdge(PDCELHalfEdge *e12, PDCELVertex *v0) {
     f21->setOuterComponent(e20);
   }
 
+  // Same for hole (inner component) references, which would otherwise dangle
+  // once e12/e21 are deleted below.
+  if (f12 != nullptr) {
+    std::replace(f12->inners().begin(), f12->inners().end(), e12, e10);
+  }
+  if (f21 != nullptr) {
+    std::replace(f21->inners().begin(), f21->inners().end(), e21, e20);
+  }
+
   _halfedges.push_back(e10);
   _halfedges.push_back(e02);
   _halfedges.push_back(e20);

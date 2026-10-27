@@ -3,6 +3,7 @@ main
 - box.xml
 - box_right.xml
 - box_2side_layup.xml
+- box_nested_webs.xml
 
 support
 - materials.xml

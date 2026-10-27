@@ -1,5 +1,8 @@
+<!-- Variant of share/examples/ex_box_nested_webs: 6 webs attached to a
+     closed box. Regression for splitEdge leaving a dangling face hole
+     pointer (seam bridge failed on layer 2). -->
 
-<cross_section name="box">
+<cross_section name="box_nested_webs">
 
   <analysis>
     <model>1</model>

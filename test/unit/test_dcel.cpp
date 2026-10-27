@@ -1928,6 +1928,30 @@ struct AnnulusFixture {
   }
 };
 
+TEST_CASE("splitEdge: a split hole edge keeps the face's hole reference valid",
+          "[dcel][splitEdge][annulus]") {
+  AnnulusFixture fx;
+  REQUIRE(fx.f->inners().size() == 1);
+  PDCELHalfEdge *hole_he = fx.f->inners()[0];
+  REQUIRE(hole_he != nullptr);
+
+  // Split the very half-edge f stores as its hole: from f's side (e12) and
+  // from the void side (its twin, so f's edge is e21).
+  PDCELHalfEdge *to_split = nullptr;
+  SECTION("split from the hole side") { to_split = hole_he; }
+  SECTION("split from the twin side") { to_split = hole_he->twin(); }
+  const SPoint3 mid =
+      (to_split->source()->point() + to_split->target()->point()) * 0.5;
+  fx.dcel.splitEdge(to_split, new PDCELVertex(mid));
+
+  // The stored reference must be a live half-edge on f's hole ring (4 -> 5).
+  PDCELHalfEdge *ih = fx.f->inners()[0];
+  const auto &hes = fx.dcel.halfedges();
+  REQUIRE(std::find(hes.begin(), hes.end(), ih) != hes.end());
+  CHECK(ih->face() == fx.f);
+  CHECK(collectFaceBoundary(ih).size() == 5);
+}
+
 TEST_CASE("bridgeFaceLoops: annulus merges into a simply-connected face",
           "[dcel][face][annulus]") {
   AnnulusFixture fx;
