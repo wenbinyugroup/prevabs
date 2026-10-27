@@ -192,6 +192,7 @@ void PComponent::buildFilling(const BuilderConfig &bcfg) {
             ) {
               u1_head = u1_tmp;
               u2_head = u2_tmp;
+              ls_i_head = ls_i_tmp;
               he_tool_head = he;
               hel_tool_head = hel;
             }
@@ -210,6 +211,7 @@ void PComponent::buildFilling(const BuilderConfig &bcfg) {
               ) {
               u1_tail = u1_tmp;
               u2_tail = u2_tmp;
+              ls_i_tail = ls_i_tmp;
               he_tool_tail = he;
               hel_tool_tail = hel;
             }

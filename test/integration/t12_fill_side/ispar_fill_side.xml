@@ -1,4 +1,13 @@
-<cross_section name="uh60a_section" format="1">
+<!--
+  Airfoil with two webs and two fills; fill_back is bounded by a vertical
+  line (fillside="right") plus skin and web.
+  Regressions: (1) web is split as a dependent segment and its halves were
+  registered as "line_mid_web_1/_2", shadowing the user baseline
+  line_mid_web_2 used by web2; (2) buildFilling never advanced ls_i when
+  picking the bound-line trim point, so the last loop searched won and the
+  bound was trimmed at the skin base instead of its inner surface.
+-->
+<cross_section name="ispar_fill_side" format="1">
     <include>
         <material>material_database_us_ft</material>
     </include>
