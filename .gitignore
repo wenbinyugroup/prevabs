@@ -59,6 +59,10 @@ settings.local.json
 *.o
 *.exe
 
+# Generated on every run: SG material sidecar, airfoil baseline debug dump
+*.sg.mat
+debug_ln_af_final.csv
+
 # Per-segment build-inspection dumps (PREVABS_SEGMENT_DUMP / _PATH)
 *.segment.json
 *.segment.svg
