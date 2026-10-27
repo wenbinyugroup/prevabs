@@ -362,6 +362,45 @@ TEST_CASE("readXMLElementComponentLaminate: <split by=name> with missing point t
   );
 }
 
+TEST_CASE("readXMLElementComponentLaminate: dependent split keeps user "
+          "baselines and splits a 2-vertex baseline at its midpoint",
+          "[io][component][laminate][split]") {
+  CrossSection::used_material_index = 0;
+  CrossSection::used_layertype_index = 0;
+  Segment::count_tmp = 0;
+
+  PModel model;
+  makeStraightBaseline(model, "bsl");
+  // A user baseline whose name equals the old auto-name of bsl's 2nd half.
+  Baseline *user_bsl_2 = makeStraightBaseline(model, "bsl_2");
+  makeSingleLayerLayup(model, "lay1");
+
+  PComponent component;
+  CrossSection cross_section("cs");
+
+  readLaminateComponentXmlDependent(
+    "<component name=\"comp1\">"
+      "<segment name=\"seg_c\">"
+        "<baseline>bsl</baseline>"
+        "<layup>lay1</layup>"
+      "</segment>"
+    "</component>",
+    component, model, cross_section,
+    {"comp0"}
+  );
+
+  CHECK(model.getBaselineByName("bsl_2") == user_bsl_2);
+
+  const std::vector<Segment *> segments = component.segments();
+  REQUIRE(segments.size() == 2);
+  REQUIRE(segments[0]->curveBase()->vertices().size() == 2);
+  REQUIRE(segments[1]->curveBase()->vertices().size() == 2);
+  // Both halves share the inserted midpoint (0, 0.5).
+  PDCELVertex *mid = segments[0]->curveBase()->vertices().back();
+  CHECK(mid == segments[1]->curveBase()->vertices().front());
+  CHECK(mid->y() == Catch::Approx(0.5));
+}
+
 TEST_CASE("readXMLElementComponentLaminate: unknown <location> point throws",
           "[io][component][laminate][error]") {
   using Catch::Matchers::ContainsSubstring;

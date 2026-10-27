@@ -881,7 +881,7 @@ void Segment::offsetCurveBase(bool enable_adaptive_thickness) {
     const bool resample_shell = !useLayeredOffset();
     OffsetGeometry geom = offsetGeometry(
         _curve_base->vertices(), side, _layup->getTotalThickness());
-    buildBaseOffsetMap(
+    const int map_ok = buildBaseOffsetMap(
         _curve_base->vertices(), side, _layup->getTotalThickness(), geom,
         _curve_offset->vertices(), _base_offset_indices_pairs,
         &_offset_vertex_resampled,
@@ -889,6 +889,15 @@ void Segment::offsetCurveBase(bool enable_adaptive_thickness) {
         &_dropped_base_ranges_lo,
         &_dropped_base_ranges_hi,
         resample_shell);
+    // Fail fast: an empty offset curve would be dereferenced downstream.
+    if (!map_ok || _curve_offset->vertices().size() < 2) {
+      throw std::runtime_error(
+          "offsetCurveBase: failed to offset the base curve of segment '"
+          + _name + "' (" + std::to_string(_curve_base->vertices().size())
+          + " base vertices, total thickness "
+          + std::to_string(_layup->getTotalThickness())
+          + "); check that the segment baseline is not degenerate");
+    }
   }
   _face = nullptr;
   _areas.clear();
@@ -985,6 +994,14 @@ void Segment::build(const BuilderConfig &bcfg) {
     he = he->twin();
   }
   hel = bcfg.dcel->addHalfEdgeLoop(he);
+  // Fail fast: a discarded (open) loop cannot become the shell face.
+  if (hel == nullptr) {
+    throw std::runtime_error(
+        "Segment::build: shell boundary of segment '" + _name
+        + "' is not a closed half-edge loop; the joints at its ends likely "
+          "produced inconsistent offset edges (e.g. a segment shorter than "
+          "the joint reach at a sharp corner)");
+  }
 
   _face = bcfg.dcel->addFace(hel);
   bcfg.model->setFaceName(_face, _name + "_face");

@@ -361,9 +361,11 @@ TEST_CASE("buildLaminate: cyclic component closes first and last segments",
           "[dcel][component][laminate][cycle]") {
   LaminateComponentFixture fixture;
 
+  // Triangle inradius (~6.18) must exceed the laminate thickness (1.0), or
+  // the corner joints overlap and trim the offsets backwards.
   PDCELVertex *a_head = new PDCELVertex(0.0, 0.0, 0.0);
-  PDCELVertex *b = new PDCELVertex(0.0, 2.0, 0.0);
-  PDCELVertex *c = new PDCELVertex(0.0, 1.0, 2.0);
+  PDCELVertex *b = new PDCELVertex(0.0, 20.0, 0.0);
+  PDCELVertex *c = new PDCELVertex(0.0, 10.0, 20.0);
   PDCELVertex *a_tail = new PDCELVertex(0.0, 0.0, 0.0);
 
   Baseline base_1("base_1", "line");
@@ -404,6 +406,46 @@ TEST_CASE("buildLaminate: cyclic component closes first and last segments",
   CHECK(seg_2.face() != nullptr);
   CHECK(seg_3.face() != nullptr);
   CHECK(fixture.dcel.faces().size() > faces_before);
+}
+
+TEST_CASE("buildLaminate: joint reaching past a short segment fails fast",
+          "[dcel][component][laminate][join][failure]") {
+  LaminateComponentFixture fixture;
+
+  // Inradius ~0.618 < laminate thickness 1.0: the joints at both ends of
+  // seg_1 cut its offset in reversed order.
+  PDCELVertex *a_head = new PDCELVertex(0.0, 0.0, 0.0);
+  PDCELVertex *b = new PDCELVertex(0.0, 2.0, 0.0);
+  PDCELVertex *c = new PDCELVertex(0.0, 1.0, 2.0);
+  PDCELVertex *a_tail = new PDCELVertex(0.0, 0.0, 0.0);
+
+  Baseline base_1("base_1", "line");
+  base_1.addPVertex(a_head);
+  base_1.addPVertex(b);
+
+  Baseline base_2("base_2", "line");
+  base_2.addPVertex(b);
+  base_2.addPVertex(c);
+
+  Baseline base_3("base_3", "line");
+  base_3.addPVertex(c);
+  base_3.addPVertex(a_tail);
+
+  Segment seg_1("seg_1", &base_1, &fixture.layup, "left", 1);
+  Segment seg_2("seg_2", &base_2, &fixture.layup, "left", 1);
+  Segment seg_3("seg_3", &base_3, &fixture.layup, "left", 1);
+
+  PComponent component;
+  component.setName("laminate_cycle_too_thick");
+  component.setType(ComponentType::laminate);
+  component.setCycle(true);
+  component.addSegment(&seg_1);
+  component.addSegment(&seg_2);
+  component.addSegment(&seg_3);
+
+  CHECK_THROWS_WITH(component.build(fixture.bcfg),
+                    Catch::Matchers::ContainsSubstring(
+                        "only beyond the segment's other end"));
 }
 
 
@@ -2349,8 +2391,11 @@ TEST_CASE("offsetCurveBase logs cusp-like closed baseline hint",
   base.addPVertex(v0);
 
   Segment segment("seg", &base, &layup, "left", 1);
-  segment.offsetCurveBase();
-  REQUIRE(segment.curveOffset() != nullptr);
+  // The layup is too thick for this cusp, so the offset fails and
+  // offsetCurveBase fails fast; the cusp hint is logged before that.
+  CHECK_THROWS_WITH(segment.offsetCurveBase(),
+                    Catch::Matchers::ContainsSubstring(
+                        "failed to offset the base curve of segment 'seg'"));
 
   bool saw_cusp_log = false;
   for (const std::string &message : sink->messages) {

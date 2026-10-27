@@ -16,6 +16,7 @@
 #include "rapidxml/rapidxml_print.hpp"
 
 #include <string>
+#include <algorithm>
 #include <vector>
 #include <stack>
 #include <sstream>
@@ -288,8 +289,18 @@ int readXMLElementComponentLaminate(
         std::string split_by;
         PDCELVertex *v_split;
 
-        // Default
+        xml_node<> *p_xn_split{nodeSegment->first_node("split")};
+
+        // Default: middle vertex. A 2-vertex baseline has no interior vertex,
+        // so insert its midpoint (as a straight arc does on read).
         split_by = "id";
+        if (!p_xn_split && baseline_copy->vertices().size() == 2) {
+          PDCELVertex *pv_mid = new PDCELVertex(
+            (baseline_copy->vertices()[0]->point()
+             + baseline_copy->vertices()[1]->point()) * 0.5);
+          pmodel->addVertex(pv_mid);
+          baseline_copy->insertPVertex(1, pv_mid);
+        }
         std::size_t nvertex = baseline_copy->vertices().size();
         if (nvertex % 2 == 0) {
           v_split = baseline_copy->vertices()[nvertex / 2];
@@ -299,7 +310,6 @@ int readXMLElementComponentLaminate(
         }
 
         // Specified
-        xml_node<> *p_xn_split{nodeSegment->first_node("split")};
         if (p_xn_split) {
           xml_attribute<> *p_xa_by{p_xn_split->first_attribute("by")};
           if (p_xa_by) {
@@ -316,9 +326,16 @@ int readXMLElementComponentLaminate(
             }
           }
           else if (split_by == "id") {
-            v_split = baseline_copy->vertices()[
-              parseRequiredInt(p_xn_split->value(),
-                "<split by='id'> in segment '" + seg_name + "'") - 1];
+            const int id = parseRequiredInt(p_xn_split->value(),
+              "<split by='id'> in segment '" + seg_name + "'");
+            if (id < 1 || id > (int)nvertex) {
+              throw std::runtime_error(
+                "<split by='id'> in segment '" + seg_name + "': vertex id "
+                + std::to_string(id) + " is out of range 1.."
+                + std::to_string(nvertex)
+              );
+            }
+            v_split = baseline_copy->vertices()[id - 1];
           }
           else {
             throw std::runtime_error(
@@ -326,6 +343,18 @@ int readXMLElementComponentLaminate(
               + "': unrecognized 'by' value; use 'name' or 'id'"
             );
           }
+        }
+
+        // The split vertex must be interior; otherwise one piece degenerates
+        // to a single vertex (a zero-length segment).
+        const std::vector<PDCELVertex *> &bv = baseline_copy->vertices();
+        if (bv.size() < 3
+            || std::find(bv.begin() + 1, bv.end() - 1, v_split)
+               == bv.end() - 1) {
+          throw std::runtime_error(
+            "segment '" + seg_name + "': the split point must be an interior "
+            "vertex of baseline '" + baseline_copy->getName() + "'"
+          );
         }
 
         // Split segment into two
@@ -347,9 +376,8 @@ int readXMLElementComponentLaminate(
             p_bsl_2->vertices().push_back(v);
           }
         }
-
-        pmodel->addBaseline(p_bsl_1);
-        pmodel->addBaseline(p_bsl_2);
+        // The halves are not registered by name: "<baseline>_2" could shadow
+        // a user baseline of the same name (e.g. "line_mid_web_2").
 
         p_sgm_1 = new Segment(name_1, p_bsl_1, layup, side, 0);
         if (i_freeend == 0 || i_freeend == -1) {

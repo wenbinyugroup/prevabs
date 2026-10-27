@@ -315,6 +315,23 @@ static PDCELVertex *intersectAndTrimOffsetWithBound(
         seg->curveOffset()->vertices(), i1s, u1s, end, /*inner_only*/ 0, ls_i,
         j1);
   }
+  // A usable hit cuts the offset curve or extends it past the joined end. A
+  // hit only beyond the OTHER end means the segment is shorter than the joint
+  // reach; trimming there would reverse the offset curve and corrupt the DCEL.
+  const int last_ls = (int)seg->curveOffset()->vertices().size() - 2;
+  const bool beyond_other_end =
+      j1 >= 0 && (end == 0 ? (ls_i == last_ls && ls_u > 1.0 + TOLERANCE)
+                           : (ls_i == 0 && ls_u < -TOLERANCE));
+  if (j1 < 0 || beyond_other_end) {
+    throw std::runtime_error(
+        "joint at the " + std::string(end == 0 ? "head" : "tail")
+        + " of segment '" + seg->getName() + "': "
+        + (j1 < 0 ? "the joint bound does not meet the offset curve"
+                  : "the joint bound meets the offset curve only beyond the "
+                    "segment's other end")
+        + "; the segment is too short for the laminate thickness at this "
+          "corner (refine the baseline or reduce the local layup thickness)");
+  }
   ls_bu = ubs[j1];
   ls_bi = ibs[j1];
 
