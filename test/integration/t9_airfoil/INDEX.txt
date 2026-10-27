@@ -10,6 +10,7 @@ main
 - uh60a_arc_leading_web.xml
 - airfoil_ah79k132_skin_only.xml
 - airfoil_ah79k143_skin_only.xml
+- gbox_le_on_spar.xml
 
 support
 - materials.xml
@@ -21,3 +22,5 @@ support
 - ua79sff.dat
 - ah79k132.dat
 - ah79k143.dat
+- A094R8M3.dat
+- material_database_us_ft.xml

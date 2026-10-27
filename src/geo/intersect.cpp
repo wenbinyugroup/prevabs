@@ -416,133 +416,60 @@ PDCELHalfEdge *findCurveLoopIntersection(
     }
 
 
-    // If there is at least one intersection
-    if (c_is.size() > 0) {
-
-      // Find the intersection that is the closest to the expected end
-      if (end == 0) {
-        tmp_c_u = getIntersectionLocation(
-          vertices, c_is, c_us, 1, 0, ls_i, j0
-        );
-      }
-      else if (end == 1) {
-        tmp_c_u = getIntersectionLocation(
-          vertices, c_is, c_us, 0, 0, ls_i, j0
-        );
-      }
-      tmp_t_u = t_us[j0];
-
-            PLOG_DEBUG_AT(geo)
-              << "closest intersection to end " + std::to_string(end);
-            PLOG_DEBUG_AT(geo)
-              << "curve segment index (ls_i) = " + std::to_string(ls_i);
-            PLOG_DEBUG_AT(geo)
-              << "prev curve segment index (ls_i_prev) = "
-              + std::to_string(ls_i_prev);
-            PLOG_DEBUG_AT(geo)
-              << "curve param loc (tmp_c_u) = " + std::to_string(tmp_c_u);
-            PLOG_DEBUG_AT(geo)
-              << "tool param loc (tmp_t_u) = " + std::to_string(tmp_t_u);
-            PLOG_DEBUG_AT(geo) <<
-        "curve segment: v11 = " + vertices[ls_i]->printString() + " -> "
-        + "v12 = " + vertices[ls_i+1]->printString()
-      ;
-            PLOG_DEBUG_AT(geo) <<
-        "tool segment: v21 = " + tmp_ls[0]->printString() + " -> "
-        + "v22 = " + tmp_ls[1]->printString()
-      ;
-      //       // PLOG(debug) << "tol = " + std::to_string(tol);
-      //       // PLOG(debug) << "number of vertices of the curve = " + std::to_string(vertices.size());
+    // Judge EVERY intersection on this tool segment against the running best.
+    // Picking one candidate first (closest to the far end, validity unchecked)
+    // let an extrapolated hit far along a curve-segment line mask the genuine
+    // contact on the same tool segment, which was then never considered.
+    for (std::size_t k = 0; k < c_is.size(); ++k) {
+      ls_i = c_is[k];
+      tmp_c_u = c_us[k];
+      tmp_t_u = t_us[k];
 
       bool update = false;
 
-      // If the intersection is within the tool segment
-            PLOG_DEBUG_AT(geo) << "u1 = " + std::to_string(u1);
-            PLOG_DEBUG_AT(geo) << "tol = " + std::to_string(tol);
+      // The intersection must lie within the tool segment
       if (fabs(tmp_t_u) <= tol || (tmp_t_u > 0 && tmp_t_u < 1) || fabs(1 - tmp_t_u) <= tol) {
+        const bool inner =
+            fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1)
+            || fabs(1 - tmp_c_u) <= tol;
 
-        // If want the intersection closer to the beginning
         if (end == 0) {
-
-          // If the intersection is before the first vertex
+          // Before the first vertex, or the innermost hit closest to the end
           if (ls_i == 0 && tmp_c_u < 0 && tmp_c_u > u1) {
             update = true;
           }
-          else if (fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) {
-            if (ls_i > ls_i_prev) {
-              update = true;
-            }
-            else if (ls_i == ls_i_prev && tmp_c_u > u1) {
-              update = true;
-            }
-          }
-
-          // if (
-          //   (ls_i == 0 && tmp_c_u < 0 && tmp_c_u > u1)  // before the first vertex
-          //   || ((fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) && ls_i > ls_i_prev)  // inner line segment
-          //   || ((fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) && ls_i == ls_i_prev && tmp_c_u > u1) // same line segment but inner u
-          //   ) {
-
-          //   u1 = tmp_c_u;
-          //   u2 = tmp_t_u;
-          //   he = hei;
-          //   ls_i_prev = ls_i;
-
-          // }
-
-        }
-
-        // If want the intersection closer to the ending
-        else if (end == 1) {
-
-          if (ls_i == vertices.size() - 2 && tmp_c_u > 1 && tmp_c_u < u1) {
+          else if (inner
+                   && (ls_i > ls_i_prev || (ls_i == ls_i_prev && tmp_c_u > u1))) {
             update = true;
           }
-          else if (fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) {
-            if (ls_i < ls_i_prev) {
-              update = true;
-            }
-            else if (ls_i == ls_i_prev && tmp_c_u < u1) {
-              update = true;
-            }
-          }
-
-          // if (
-          //   ((ls_i == vertices.size() - 2) && tmp_c_u > 1 && tmp_c_u < u1)  // after the last vertex
-          //   || ((fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) && ls_i < ls_i_prev)  // inner line segment
-          //   || ((fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1) || fabs(1 - tmp_c_u) <= tol) && ls_i == ls_i_prev && tmp_c_u < u1) // same line segment but inner u
-          //   ) {
-
-          //   u1 = tmp_c_u;
-          //   u2 = tmp_t_u;
-          //   he = hei;
-          //   ls_i_prev = ls_i;
-
-          // }
-
         }
-
+        else if (end == 1) {
+          // After the last vertex, or the innermost hit closest to the start
+          if (ls_i == convertSizeTToInt(vertices.size()) - 2 && tmp_c_u > 1
+              && tmp_c_u < u1) {
+            update = true;
+          }
+          else if (inner
+                   && (ls_i < ls_i_prev || (ls_i == ls_i_prev && tmp_c_u < u1))) {
+            update = true;
+          }
+        }
       }
 
       if (update) {
-
-                PLOG_DEBUG_AT(geo) << "update intersection";
-
+                PLOG_DEBUG_AT(geo)
+                  << "update intersection: curve seg " + std::to_string(ls_i)
+                  + " u1 = " + std::to_string(tmp_c_u)
+                  + ", tool u2 = " + std::to_string(tmp_t_u)
+                  + ", end = " + std::to_string(end);
         u1 = tmp_c_u;
         u2 = tmp_t_u;
         he = hei;
         ls_i_prev = ls_i;
-
-                PLOG_DEBUG_AT(geo) << "u1 = " + std::to_string(u1);
-                PLOG_DEBUG_AT(geo) << "u2 = " + std::to_string(u2);
-                PLOG_DEBUG_AT(geo) << "end = " + std::to_string(end);
-
       }
-
-
-      ls_i = ls_i_prev;
-
     }
+
+    ls_i = ls_i_prev;
 
     hei = hei->next();
 

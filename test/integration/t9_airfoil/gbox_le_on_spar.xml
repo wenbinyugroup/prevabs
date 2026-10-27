@@ -1,4 +1,12 @@
-<cross_section name="uh60a_section" format="1">
+<!--
+  Closed box spar plus a leading-edge component (le depends on spar) whose
+  top baseline p5:p1 ends on p1, a point interpolated on the shared airfoil
+  skin, so its last segment is collinear with the spar skin.
+  Regression: findCurveLoopIntersection let an extrapolated hit mask the
+  real contact at p1; the end slid one airfoil segment onto the spar,
+  leaving overlapping edges and a degenerate layered split.
+-->
+<cross_section name="gbox_le_on_spar" format="1">
     <include>
         <material>material_database_us_ft</material>
     </include>

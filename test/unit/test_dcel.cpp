@@ -1501,6 +1501,45 @@ TEST_CASE("splitEdge: sub-edges connect through the midpoint vertex",
   CHECK(hem2->target() == v2);
 }
 
+TEST_CASE("findCurveLoopIntersection: contact at a loop vertex is not masked "
+          "by an extrapolated hit on the same tool edge",
+          "[dcel][intersect][join]") {
+  // Square loop P(0,0) -> T(0,-2) -> S(-2,-2) -> R(-2,0) -> P. The curve
+  // ends exactly at P with its last segment collinear with edge R-P (as a
+  // dependent baseline ending on a point interpolated on a shared skin).
+  // Edge P-T carries two hits: the genuine one (curve seg 1, u = 1, at P) and
+  // segment 0's backward-extrapolated line hit at (0, 2) (u = -1, outside the
+  // tool edge), which used to be picked first and discarded, losing the
+  // contact.
+  PDCEL dcel;
+  PDCELVertex *P = dcel.addVertex(new PDCELVertex(0, 0.0, 0.0));
+  PDCELVertex *T = dcel.addVertex(new PDCELVertex(0, 0.0, -2.0));
+  PDCELVertex *S = dcel.addVertex(new PDCELVertex(0, -2.0, -2.0));
+  PDCELVertex *R = dcel.addVertex(new PDCELVertex(0, -2.0, 0.0));
+  dcel.addEdge(P, T);
+  dcel.addEdge(T, S);
+  dcel.addEdge(S, R);
+  dcel.addEdge(R, P);
+  PDCELHalfEdgeLoop *hel =
+      dcel.addHalfEdgeLoop(dcel.findHalfEdgeBetween(P, T));
+  REQUIRE(hel != nullptr);
+
+  PDCELVertex c0(0, 0.5, 1.0);
+  PDCELVertex c1(0, 1.0, 0.0);
+  const std::vector<PDCELVertex *> curve = {&c0, &c1, P};
+
+  int ls_i = -1;
+  double u1 = 0.0, u2 = 0.0;
+  PDCELHalfEdge *he = findCurveLoopIntersection(
+      curve, hel, /*end*/ 1, ls_i, u1, u2, 1e-9);
+
+  REQUIRE(he != nullptr);
+  CHECK(ls_i == 1);
+  CHECK(u1 == Catch::Approx(1.0).margin(1e-9));
+  PDCELVertex *hit = (std::fabs(u2) <= 1e-9) ? he->source() : he->target();
+  CHECK(hit == P);
+}
+
 TEST_CASE("splitEdge: midpoint coincident with existing vertex uses canonical",
           "[dcel][splitEdge]") {
   PDCEL dcel;
