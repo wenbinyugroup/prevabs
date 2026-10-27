@@ -5,6 +5,7 @@ main
 - channel.xml
 - z.xml
 - sigma.xml
+- u_bend_thin.xml
 
 support
 - materials.xml

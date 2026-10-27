@@ -266,6 +266,38 @@ TEST_CASE("offsetWithClipper2: open 2-segment straight base, side=+1",
 }
 
 
+// O2 — U-bend whose inner gap (0.13) is narrower than 2*dist (0.16): the
+// opposite side collapses and the two butt caps merge into one edge across
+// the opening. The run must still walk p0 -> p6 around the outside, without
+// that merged cap edge.
+TEST_CASE("offsetWithClipper2: open U-bend with collapsed opposite side",
+          "[offset_clipper2][open][side]") {
+  const std::vector<SPoint2> base = {
+      SPoint2(0.0, 0.065), SPoint2(0.5, 0.065), SPoint2(1.0, 0.065),
+      SPoint2(1.1, 0.0),
+      SPoint2(1.0, -0.065), SPoint2(0.5, -0.065), SPoint2(0.0, -0.065),
+  };
+  const double dist = 0.08;
+
+  auto out = offsetWithClipper2(base, /*closed*/ false, +1, dist,
+                                JoinTypeChoice::Miter, 2.0,
+                                /*resample_open*/ false);
+  REQUIRE(out.size() == 1);
+  const auto& op = out[0];
+
+  REQUIRE(op.points.size() >= 3);
+  // Starts above p0 and ends below p6 (both at x = 0, |y| = 0.065 + dist).
+  CHECK(op.points.front().x() == Catch::Approx(0.0).margin(1e-9));
+  CHECK(op.points.front().y() == Catch::Approx(0.145).margin(1e-9));
+  CHECK(op.points.back().x() == Catch::Approx(0.0).margin(1e-9));
+  CHECK(op.points.back().y() == Catch::Approx(-0.145).margin(1e-9));
+  // No interior vertex sits on the opening (x = 0).
+  for (std::size_t i = 1; i + 1 < op.points.size(); ++i) {
+    CHECK(op.points[i].x() > 0.1);
+  }
+}
+
+
 TEST_CASE("resampleOpenRuns: insert preserves raw points, replace does not",
           "[offset_clipper2][open][resample][mode]") {
   CHECK(prevabs::geo::openResampleModeFromString("insert")

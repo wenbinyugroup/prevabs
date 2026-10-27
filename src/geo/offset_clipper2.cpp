@@ -294,23 +294,26 @@ std::vector<OffsetPolygon> extractOpenRuns(
     if (tag[k] != side) { start = k; break; }
   }
 
-  // 3a. All vertices match `side` — pathological; treat the whole wrap
-  // as one run (caller's bridge will report it).
+  // 3a. All vertices match `side`: the opposite side collapsed (e.g. a U whose
+  // gap is < 2*dist) and the two Butt caps merged into one edge across the
+  // opening. Cut the cycle at that edge — the largest jump in base parameter
+  // (seg + u) between neighbours — so the 3b walk below yields one run from
+  // one base end to the other; step 4 orients it.
   if (start < 0) {
-    OffsetPolygon op;
-    op.is_closed = false;
-    op.points.reserve(M);
-    op.sources.reserve(M);
-    op.resampled.reserve(M);
+    std::vector<double> s(M);
     for (int k = 0; k < M; ++k) {
-      op.points.emplace_back(path[k].x, path[k].y);
-      op.sources.push_back(
-          attributeSource(path[k].x, path[k].y, base,
-                          /*closed*/ false, source_radius));
-      op.resampled.push_back(false);
+      const OffsetVertexSource src =
+          closestOpenSegment(path[k].x, path[k].y, base);
+      s[k] = src.base_seg + src.base_u;
     }
-    runs.push_back(std::move(op));
-    return runs;
+    double max_jump = -1.0;
+    for (int k = 0; k < M; ++k) {
+      const double jump = std::fabs(s[(k + 1) % M] - s[k]);
+      if (jump > max_jump) {
+        max_jump = jump;
+        start = k;
+      }
+    }
   }
 
   // 3b. Walk one full cycle starting just past `start`, accumulating
