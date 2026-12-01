@@ -1,5 +1,12 @@
 # Change log
 
+## Unreleased
+
+- **Fix**
+  - **Closed laminate**: Fixed ply-to-ply connectors of a closed layered segment landing one or more vertices off when the offset ring starts at a different vertex (typically at an airfoil trailing-edge cusp). Outputs of affected models change, e.g. integration case `t9_airfoil/mh104_9webs`.
+  - **Closed laminate**: Fixed build failures (`degenerate split`, Gmsh `Unknown curve 0`) caused by coincident offset vertices in a closed shell.
+  - **Arc**: `<side>` is now honoured for arcs defined by start point, end point and radius/curvature; it used to be treated as `right` regardless of input. Inputs that relied on the old behaviour (e.g. `left` + `cw`, which used to produce the major arc) now give a different geometry.
+
 ## Version 2.1
 
 - 2.1.0 (2026/07)
