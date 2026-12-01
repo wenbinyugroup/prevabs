@@ -2493,3 +2493,27 @@ TEST_CASE("Stage E pre-trim: synthetic open cusp end-to-end via helpers",
   }
   CHECK(saw_trailing);
 }
+
+TEST_CASE("attributeSource: sharp-corner miter vertex maps to the corner",
+          "[geo][offset][bridge]") {
+  using prevabs::geo::attributeSource;
+  // Acute corner at base[1]; both segments are short compared with the
+  // miter recession, so the miter foot lies past the middle of either one.
+  const std::vector<SPoint2> base = {
+      SPoint2(0.7, 0.0), SPoint2(1.0, 0.0), SPoint2(0.7, 0.03)};
+  const double t = 0.01;
+  // Miter vertex: on the interior bisector, at distance t from both lines.
+  const double ax = -1.0, ay = 0.0;
+  const double bl = std::sqrt(0.3 * 0.3 + 0.03 * 0.03);
+  const double bx = -0.3 / bl, by = 0.03 / bl;
+  const double half = 0.5 * std::acos(ax * bx + ay * by);
+  const double hx = ax + bx, hy = ay + by;
+  const double hl = std::sqrt(hx * hx + hy * hy);
+  const double r = t / std::sin(half);
+  const double qx = 1.0 + r * hx / hl, qy = r * hy / hl;
+
+  const OffsetVertexSource s =
+      attributeSource(qx, qy, base, /*closed*/ false, 1.5 * t);
+  REQUIRE(s.base_seg >= 0);
+  CHECK(s.base_seg + (s.base_u > 0.5 ? 1 : 0) == 1);
+}

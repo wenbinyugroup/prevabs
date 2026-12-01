@@ -22,14 +22,9 @@ namespace {
 // Parameter-space slack/corner tests use the C-class parameter tolerances
 // PARAM_ENDPOINT_SLACK and PARAM_CORNER_EPS (see globalConstants.hpp).
 
-// Forward declarations — extractOpenRuns calls attributeSource which is
-// defined later in this TU.
+// Forward declarations (attributeSource itself is declared in the header).
 struct Projection;
 int segmentCount(int n_vertices, bool closed);
-OffsetVertexSource attributeSource(double qx, double qy,
-                                   const std::vector<SPoint2>& base,
-                                   bool base_is_closed,
-                                   double source_radius);
 
 // Foot-of-perpendicular projection of (qx, qy) onto segment [a, b].
 // Returns u clamped to [0, 1] and the foot-to-query distance.
@@ -381,6 +376,8 @@ int segmentCount(int n_vertices, bool closed) {
   return closed ? n_vertices : n_vertices - 1;
 }
 
+}  // namespace
+
 // Find the closest segment and its u-parameter for query point q.
 // Linear scan (O(N)); N is typically a few hundred for airfoil-class
 // inputs, so this is < 10 μs per query — under the perf budget set
@@ -391,14 +388,16 @@ OffsetVertexSource attributeSource(double qx, double qy,
                                    double source_radius) {
   const int n_v = static_cast<int>(base.size());
   const int n_s = segmentCount(n_v, base_is_closed);
+  // Foot projection onto segment s (s -> s+1, wrapping on closed bases).
+  auto project = [&](int s) {
+    const int j = (base_is_closed && s == n_v - 1) ? 0 : s + 1;
+    return projectOnSegment(qx, qy, base[s].x(), base[s].y(),
+                            base[j].x(), base[j].y());
+  };
   OffsetVertexSource best{-1, 0.0};
   double best_d = std::numeric_limits<double>::infinity();
   for (int i = 0; i < n_s; ++i) {
-    const int j = (base_is_closed && i == n_v - 1) ? 0 : i + 1;
-    const auto& a = base[i];
-    const auto& b = base[j];
-    const Projection p =
-        projectOnSegment(qx, qy, a.x(), a.y(), b.x(), b.y());
+    const Projection p = project(i);
     if (p.dist < best_d) {
       best_d = p.dist;
       best = {i, p.u};
@@ -406,11 +405,25 @@ OffsetVertexSource attributeSource(double qx, double qy,
   }
   // Outside the "physical offset shell": likely a join-point vertex
   // Clipper2 inserted that has no analog on the input polyline.
-  if (best_d > source_radius) return {-1, 0.0};
+  if (best.base_seg < 0 || best_d > source_radius) return {-1, 0.0};
+
+  // A miter vertex at a sharp corner is equidistant from the two base
+  // segments meeting there, and its foot can sit past the middle of
+  // either one, so rounding u would hand it to a far segment end.
+  // Attribute such a tie to the shared corner vertex instead.
+  const int i = best.base_seg;
+  const int next = (i + 1 < n_s) ? i + 1 : (base_is_closed ? 0 : -1);
+  const int prev = (i > 0) ? i - 1 : (base_is_closed ? n_s - 1 : -1);
+  if (next >= 0 && next != i
+      && std::fabs(project(next).dist - best_d) <= GEO_TOL) {
+    return {i, 1.0};
+  }
+  if (prev >= 0 && prev != i
+      && std::fabs(project(prev).dist - best_d) <= GEO_TOL) {
+    return {prev, 1.0};
+  }
   return best;
 }
-
-}  // namespace
 
 OpenResampleMode openResampleModeFromString(const std::string& value) {
   return value == "replace"

@@ -1179,48 +1179,6 @@ ReverseMatchPlan planReverseMatchByDP(
 // is unmodified.
 // ===========================================================================
 
-namespace {
-
-OffsetVertexSource attributeFootToBase(const SPoint2& q,
-                                       const std::vector<SPoint2>& base,
-                                       bool base_is_closed,
-                                       double source_radius) {
-  const int n_v = static_cast<int>(base.size());
-  if (n_v < 2) return {-1, 0.0};
-  const int n_s = base_is_closed ? n_v : (n_v - 1);
-  OffsetVertexSource best{-1, 0.0};
-  double best_d = std::numeric_limits<double>::infinity();
-  for (int i = 0; i < n_s; ++i) {
-    const int j  = (base_is_closed && i == n_v - 1) ? 0 : i + 1;
-    const auto& a = base[i];
-    const auto& b = base[j];
-    const double dx = b.x() - a.x();
-    const double dy = b.y() - a.y();
-    const double len2 = dx * dx + dy * dy;
-    double u;
-    if (len2 == 0.0) {
-      u = 0.0;
-    } else {
-      u = ((q.x() - a.x()) * dx + (q.y() - a.y()) * dy) / len2;
-      if (u < 0.0) u = 0.0;
-      if (u > 1.0) u = 1.0;
-    }
-    const double fx  = a.x() + u * dx;
-    const double fy  = a.y() + u * dy;
-    const double rdx = q.x() - fx;
-    const double rdy = q.y() - fy;
-    const double d   = std::sqrt(rdx * rdx + rdy * rdy);
-    if (d < best_d) {
-      best_d = d;
-      best   = {i, u};
-    }
-  }
-  if (best_d > source_radius) return {-1, 0.0};
-  return best;
-}
-
-}  // namespace
-
 PairingAlgo readPairingAlgoEnv() {
   // Default = SegmentProjection. This honors plan-20260522-staircase-
   // dp-matcher.md §5 invariant #2 ("integration 29/5 unchanged under
@@ -1288,7 +1246,7 @@ ReverseMatchPlan rebuildBaseOffsetMapFromGeometry(
   const double radius = 1.5 * dist;
   for (const auto& p : off) {
     poly.sources.push_back(
-        attributeFootToBase(p, base, base_is_closed, radius));
+        attributeSource(p.x(), p.y(), base, base_is_closed, radius));
   }
 
   const std::vector<OffsetPolygon> polygons = {std::move(poly)};

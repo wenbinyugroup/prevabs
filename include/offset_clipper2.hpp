@@ -41,6 +41,16 @@ struct OffsetVertexSource {
   double base_u;
 };
 
+/// Source of an offset vertex q: foot-of-perpendicular projection onto the
+/// nearest base segment. Returns {-1, 0} when that foot is farther than
+/// `source_radius` (a Clipper2 join point with no base analog). A vertex
+/// equidistant (within GEO_TOL) from two adjacent segments — a miter at a
+/// sharp corner — is attributed to their shared vertex.
+OffsetVertexSource attributeSource(double qx, double qy,
+                                   const std::vector<SPoint2>& base,
+                                   bool base_is_closed,
+                                   double source_radius);
+
 /// One polygon in the offset result. Clipper2 may return multiple in
 /// disconnected-branch scenarios (e.g. thin TE airfoils where the
 /// inset pinches the contour into separate pieces).
@@ -171,14 +181,14 @@ ReverseMatchPlan planReverseMatch(
     double                             dist,
     const std::vector<OffsetPolygon>&  polygons);
 
-/// Collapse degenerate "vertical" staircase steps whose two offset
-/// endpoints are geometrically coincident (a zero-length offset edge
+/// Collapse staircase steps that advance the offset index onto a
+/// geometrically coincident offset vertex (a zero-length offset edge
 /// Clipper2 can emit at a sharp concave cusp). Drops the duplicate
 /// offset vertex and re-indexes `id_pairs` / `offset_points` /
 /// `offset_resampled` in place, restoring a 1:1 base↔offset count so the
 /// layered-offset builder does not fall back to the legacy path (whose
-/// zero-width area corrupts the DCEL → bad_alloc). OPEN inputs only;
-/// closed plans (which wrap modularly) are left untouched.
+/// zero-width area corrupts the DCEL → bad_alloc). Closed plans are
+/// handled too; their (N, M) wrap pair is re-indexed.
 void collapseCoincidentOffsetSteps(ReverseMatchPlan& m);
 
 /// Alternative reverse-match using a **point-to-point nearest-vertex**
