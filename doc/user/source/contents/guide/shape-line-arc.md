@@ -68,6 +68,19 @@ Example inputs:
 
 `<side>`
 : `left` or `right` of the chord (`start`→`end`). Default is `right`.
+  Used with `<radius>` / `<curvature>`. Two circles of the given radius pass
+  through `start` and `end`; `<side>` picks one and `<direction>` picks the
+  short or the long way around it:
+
+  | `<side>` | `<direction>` | Result |
+  | --- | --- | --- |
+  | `right` | `ccw` | Minor arc, bulging to the right of the chord (default) |
+  | `left` | `cw` | Minor arc, bulging to the left of the chord |
+  | `right` | `cw` | Major arc, bulging to the left of the chord |
+  | `left` | `ccw` | Major arc, bulging to the right of the chord |
+
+  Left and right are seen when looking from `start` towards `end`. A negative
+  `<curvature>` mirrors the arc to the other side of the chord.
 
 `<discrete>`
 : Number of discretization. If `by="angle"`, then new points are created every specified degrees of angle. If `by="number"`, then specified number of new points are created and evenly distributed on the arc.

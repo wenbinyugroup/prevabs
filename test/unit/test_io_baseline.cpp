@@ -215,4 +215,6 @@ TEST_CASE("readLineTypeArc: radius form honours <side>",
   CHECK(std::fabs(right) == Catch::Approx(sagitta).margin(1e-9));
   CHECK(std::fabs(left) == Catch::Approx(sagitta).margin(1e-9));
   CHECK(right * left < 0.0);
+  // Seen from s to e (+y), right is -z: the user manual's side table.
+  CHECK(right < 0.0);
 }

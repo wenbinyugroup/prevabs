@@ -1,17 +1,24 @@
 # Change log
 
-## Unreleased
-
-- **New**
-  - **Laminate**: A warning now reports a dependent segment end that does not reach any dependency and is left free, with how to fix it (adjust the baseline or `<split>`, or declare `free="head"`/`"tail"`). This typically appears when a two-end segment's default middle split falls outside the dependency.
-- **Fix**
-  - **Closed laminate**: Fixed ply-to-ply connectors of a closed layered segment landing one or more vertices off when the offset ring starts at a different vertex (typically at an airfoil trailing-edge cusp). Outputs of affected models change, e.g. integration case `t9_airfoil/mh104_9webs`.
-  - **Closed laminate**: Fixed build failures (`degenerate split`, Gmsh `Unknown curve 0`) caused by coincident offset vertices in a closed shell.
-  - **Laminate**: An offset miter vertex at a sharp corner is now paired with the corner's base point instead of a far end of one of the adjacent segments. Ply cells near sharp corners and airfoil trailing edges change (typically a sliver triangle pair merges into one quad), e.g. integration cases `t9_airfoil/mh104*` and `t9_airfoil/gbox_le_on_spar`.
-  - **Fill**: A fill bound line that spans a region (crossing the same boundary near both of its ends) is now trimmed at the crossing nearest each of its ends, instead of with head and tail swapped. A bound line shared by two fills is no longer added to the geometry twice (Gmsh used to fail with `Impossible to recover edge`).
-  - **Arc**: `<side>` is now honoured for arcs defined by start point, end point and radius/curvature; it used to be treated as `right` regardless of input. Inputs that relied on the old behaviour (e.g. `left` + `cw`, which used to produce the major arc) now give a different geometry.
-
 ## Version 2.1
+
+- 2.1.1 (2026/12)
+  - **New**
+    - **Laminate**: A warning now reports a dependent segment end that does not reach any dependency and is left free, with how to fix it (adjust the baseline or `<split>`, or declare `free="head"`/`"tail"`). This typically appears when a two-end segment's default middle split falls outside the dependency.
+    - **Error reporting**: A segment whose offset or shell build fails now stops the run with an error naming the segment, instead of continuing with an empty offset and crashing later.
+    - **Laminate**: A `<split>` point of a dependent segment must be an interior vertex of its baseline; any other point is now reported as an error.
+  - **Fix**
+    - **Closed laminate**: Fixed ply-to-ply connectors of a closed layered segment landing one or more vertices off when the offset ring starts at a different vertex (typically at an airfoil trailing-edge cusp). Outputs of affected models change, e.g. integration case `t9_airfoil/mh104_9webs`.
+    - **Closed laminate**: Fixed build failures (`degenerate split`, Gmsh `Unknown curve 0`) caused by coincident offset vertices in a closed shell.
+    - **Laminate**: An offset miter vertex at a sharp corner is now paired with the corner's base point instead of a far end of one of the adjacent segments. Ply cells near sharp corners and airfoil trailing edges change (typically a sliver triangle pair merges into one quad), e.g. integration cases `t9_airfoil/mh104*` and `t9_airfoil/gbox_le_on_spar`.
+    - **Laminate**: The two halves of a split dependent segment no longer overwrite a user baseline named `<baseline>_2` (the later component used to get the wrong geometry or crash). A two-point baseline is now split at its midpoint instead of producing a zero-length half.
+    - **Laminate**: Fixed a dependent segment ending on a point of a shared skin losing its contact and overlapping the dependency.
+    - **Laminate**: Joint trimming no longer accepts an intersection beyond the other end of a short segment.
+    - **Laminate**: Fixed layer caps keeping vertices past the cap when the layer curve wraps around (e.g. a D-spar skin around the leading edge).
+    - **Offset**: Fixed a self-intersecting shell when the opposite side of an open offset collapses (a U-bend narrower than twice the thickness, e.g. a thin trailing edge).
+    - **Geometry**: Fixed a dangling hole reference after splitting an edge of an inner ring (e.g. a web attached to the inner ring of a closed box).
+    - **Fill**: A fill bound line is now trimmed at the inner surface of the skin it crosses, instead of whichever loop was searched last. A bound line that spans a region (crossing the same boundary near both of its ends) is trimmed at the crossing nearest each of its ends, instead of with head and tail swapped. A bound line shared by two fills is no longer added to the geometry twice (Gmsh used to fail with `Impossible to recover edge`).
+    - **Arc**: `<side>` is now honoured for arcs defined by start point, end point and radius/curvature; it used to be treated as `right` regardless of input. Inputs that relied on the old behaviour (e.g. `left` + `cw`, which used to produce the major arc) now give a different geometry. The combinations are described in the user manual (Arc).
 
 - 2.1.0 (2026/07)
   - **New**
