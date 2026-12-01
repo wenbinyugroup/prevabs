@@ -12,6 +12,7 @@
 #include "overloadOperator.hpp"
 #include "utilities.hpp"
 #include "plog.hpp"
+#include "pui.hpp"
 
 #include "geo_types.hpp"
 
@@ -732,9 +733,17 @@ void PComponent::joinSegments(Segment *s, int e, const BuilderConfig &bcfg) {
 
   if (fabs(u1) == INF) {
     // No intersection found: the segment does not actually touch any
-    // dependency component at this end → treat as a free end.
-    if (config.debug_level >= DebugLevel::join) PLOG(debug) << "making segment end because of not touching any other "
-                   "components although with dependency.";
+    // dependency component at this end → treat as a free end. Tell the
+    // user: it is intended for a hanging end, but it also happens when the
+    // default middle split of a two-end segment falls outside the
+    // dependency, leaving all contacts in the other half.
+    PUI_WARN << "component '" << _name << "', segment '" << s->getName()
+             << "': the " << (e == 0 ? "head" : "tail")
+             << " does not reach any dependency and is left free. If it"
+             << " should end on a dependency, check the baseline extent or"
+             << " set the split point with <split>; if it is meant to be"
+             << " free, set free=\"" << (e == 0 ? "head" : "tail")
+             << "\" on the segment.";
     createSegmentFreeEnd(s, e, bcfg);
     return;
   }

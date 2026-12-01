@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **New**
+  - **Laminate**: A warning now reports a dependent segment end that does not reach any dependency and is left free, with how to fix it (adjust the baseline or `<split>`, or declare `free="head"`/`"tail"`). This typically appears when a two-end segment's default middle split falls outside the dependency.
 - **Fix**
   - **Closed laminate**: Fixed ply-to-ply connectors of a closed layered segment landing one or more vertices off when the offset ring starts at a different vertex (typically at an airfoil trailing-edge cusp). Outputs of affected models change, e.g. integration case `t9_airfoil/mh104_9webs`.
   - **Closed laminate**: Fixed build failures (`degenerate split`, Gmsh `Unknown curve 0`) caused by coincident offset vertices in a closed shell.
