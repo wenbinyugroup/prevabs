@@ -2,7 +2,7 @@
 
 ## Version 2.2
 
-- 2.2.0 (unreleased)
+- 2.2.0 (2026/12)
   - **Breaking**
     - **Exit code**: PreVABS now exits with a non-zero code when the solver run by `-e` exits non-zero, times out, or cannot be found. Such runs used to exit 0; scripts that relied on that now see a failure.
     - **Output**: Warnings (`!!`) and errors (`xx`) are now written to stderr instead of stdout. Progress messages stay on stdout, and the `*.log` file still contains everything.
