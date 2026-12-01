@@ -111,7 +111,7 @@ struct PConfig {
   // --- Execution / output ---
   bool execute   = false;
   bool plot      = false;
-  bool no_popup  = false;   // suppress Gmsh FLTK window when -v is used
+  bool no_popup  = false;   // suppress Gmsh FLTK window when --visualize is used
   DebugLevel debug_level = DebugLevel::off;
   SnapshotMode snapshot_mode = SnapshotMode::never;
 

@@ -13,7 +13,8 @@ namespace {
 
 std::mutex                     g_mutex;
 bool                           g_initialized = false;
-bool                           g_color_enabled = false;
+bool                           g_color_stdout = false;
+bool                           g_color_stderr = false;
 std::unique_ptr<std::ofstream> g_log_file;
 
 struct LevelSpec {
@@ -70,12 +71,17 @@ void emit(pui::Level level, const std::string &msg) {
 
   std::lock_guard<std::mutex> lock(g_mutex);
 
-  if (g_color_enabled) {
-    std::cout << formatColored(spec, msg) << '\n';
+  // Diagnostics go to stderr; progress and results to stdout.
+  const bool diag = level == pui::Level::warn || level == pui::Level::error;
+  std::ostream &os = diag ? std::cerr : std::cout;
+  const bool color = diag ? g_color_stderr : g_color_stdout;
+
+  if (color) {
+    os << formatColored(spec, msg) << '\n';
   } else {
-    std::cout << formatPlain(spec, msg) << '\n';
+    os << formatPlain(spec, msg) << '\n';
   }
-  std::cout.flush();
+  os.flush();
 
   if (g_log_file && g_log_file->is_open()) {
     (*g_log_file) << formatPlain(spec, msg) << '\n';
@@ -91,8 +97,9 @@ namespace pui {
 void init(const std::string &log_file_path) {
   std::lock_guard<std::mutex> lock(g_mutex);
 
-  // Auto-detect color support based on stdout being a TTY.
-  g_color_enabled = Term::is_stdout_a_tty();
+  // Auto-detect color support per stream (stdout / stderr being a TTY).
+  g_color_stdout = Term::is_stdout_a_tty();
+  g_color_stderr = Term::is_stderr_a_tty();
 
   if (!log_file_path.empty()) {
     g_log_file = std::make_unique<std::ofstream>(
@@ -117,12 +124,13 @@ void shutdown() {
 
 void setColorEnabled(bool enabled) {
   std::lock_guard<std::mutex> lock(g_mutex);
-  g_color_enabled = enabled;
+  g_color_stdout = enabled;
+  g_color_stderr = enabled;
 }
 
 bool isColorEnabled() {
   std::lock_guard<std::mutex> lock(g_mutex);
-  return g_color_enabled;
+  return g_color_stdout;
 }
 
 void info   (const std::string &msg) { emit(Level::info,    msg); }

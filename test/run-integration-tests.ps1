@@ -9,10 +9,10 @@
                    case (no CTest), executing VABS, and summarise the results in
                    test/integration/build_msvc/vabs-report.md. A case PASSes when
                    prevabs exits 0 AND VABS wrote <case>.sg.K; otherwise it is
-                   reported as BUILD-FAIL (prevabs failed), VABS-FAIL (prevabs ok
-                   but VABS produced no .K — e.g. solver not found / solver error),
-                   or TIMEOUT. prevabs returns 0 even when VABS fails, so the .sg.K
-                   output file — not the exit code — is the success signal.
+                   reported as BUILD-FAIL (prevabs failed before the solver),
+                   VABS-FAIL (solver not found / exited non-zero / produced no
+                   .K), or TIMEOUT. VABS sometimes prints an error and exits 0,
+                   so the .sg.K check stays as an extra success signal.
   A run writes a Markdown report to test/integration/build_msvc/integration-report.md.
   Each case runs with PREVABS_SEGMENT_PATH=1, so every laminate segment emits a
   branch-trajectory file <case>.<segment>.segment.path.txt (which conditional
@@ -436,8 +436,8 @@ function Get-RunErrorMessage([string]$Output) {
 }
 
 # Run "prevabs -i <xml> --hm -e" for one case and classify the outcome.
-# prevabs exits 0 even when VABS fails, so the <base>.sg.K output file is the
-# real success signal: PASS needs exit 0 AND a freshly written .sg.K.
+# prevabs exits non-zero when VABS exits non-zero, but VABS sometimes prints an
+# error and exits 0, so PASS needs exit 0 AND a freshly written <base>.sg.K.
 function Invoke-VabsCase($Case, [int]$TimeoutSec) {
     $kFile = Join-Path $Case.dir "$($Case.base).sg.K"
     Remove-Item $kFile -ErrorAction SilentlyContinue   # drop stale output
@@ -465,7 +465,10 @@ function Invoke-VabsCase($Case, [int]$TimeoutSec) {
     $exit    = if ($timedOut) { 124 } else { $p.ExitCode }
     $kExists = Test-Path $kFile
 
+    $solverFailed = $output -match "prevabs finished, but the solver failed"
+
     if     ($timedOut)     { $status = "TIMEOUT";    $message = "killed after ${TimeoutSec}s" }
+    elseif ($solverFailed) { $status = "VABS-FAIL";  $message = Get-RunErrorMessage $output }
     elseif ($exit -ne 0)   { $status = "BUILD-FAIL"; $message = Get-RunErrorMessage $output }
     elseif ($kExists)      { $status = "PASS";       $message = "" }
     else                   { $status = "VABS-FAIL";  $message = Get-RunErrorMessage $output }
@@ -574,7 +577,7 @@ if (-not $ctest) { Write-Error "ctest not found. Install CMake or open a VS Deve
 # ctest. VS ships Ninja alongside its bundled cmake, so the vswhere path works.
 Remove-Item -Recurse -Force $buildDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $buildDir | Out-Null
-$prevabsArgs = "-v;--nopopup"
+$prevabsArgs = "--visualize;--nopopup"
 $cmakeArgs = @(
     "-S", $integrationDir,
     "-B", $buildDir,

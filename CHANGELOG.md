@@ -1,5 +1,16 @@
 # Change log
 
+## Version 2.2
+
+- 2.2.0 (unreleased)
+  - **Breaking**
+    - **Exit code**: PreVABS now exits with a non-zero code when the solver run by `-e` exits non-zero, times out, or cannot be found. Such runs used to exit 0; scripts that relied on that now see a failure.
+    - **Output**: Warnings (`!!`) and errors (`xx`) are now written to stderr instead of stdout. Progress messages stay on stdout, and the `*.log` file still contains everything.
+    - **CLI**: `-v` is removed; use `--visualize`. An old command with `-v` now stops with an "argument was not expected" error.
+    - **CLI**: `--ver` is renamed to `--solver-version`.
+  - **New**
+    - **CLI**: `-V`/`--version` prints the PreVABS version and exits; no input file is needed.
+
 ## Version 2.1
 
 - 2.1.1 (2026/12)

@@ -37,9 +37,10 @@
 // Parameters:
 //   cmd_name  - executable name or full path (e.g. "vabs", "C:\\tools\\vabs.exe")
 //   args      - additional arguments passed to the process (not shell-expanded)
-//   pmessage  - logging context
+//
+// Returns true only if the process ran and exited with code 0.
 // ---------------------------------------------------------------------------
-static void runCmd(
+static bool runCmd(
   const std::string &cmd_name,
   const std::vector<std::string> &args
 ) {
@@ -111,7 +112,7 @@ static void runCmd(
       ". Command: " + display;
     pui::error(msg);
     PLOG(error) << msg;
-    return;
+    return false;
   }
 
   // For batch scripts we must invoke through cmd.exe.
@@ -173,7 +174,7 @@ static void runCmd(
       ". System error " + std::to_string(err) + ": " + winErrorStr(err);
     pui::error(msg);
     PLOG(error) << msg;
-    return;
+    return false;
   }
 
   // Wait with optional timeout (0 = no timeout).
@@ -189,22 +190,13 @@ static void runCmd(
       "s: " + display;
     pui::error(msg);
     PLOG(error) << msg;
-    return;
+    return false;
   }
 
   DWORD exitCode = 0;
   GetExitCodeProcess(pi.hProcess, &exitCode);
   CloseHandle(pi.hProcess);
   CloseHandle(pi.hThread);
-
-  if (exitCode != 0) {
-    std::string msg = "process exited with code " + std::to_string(exitCode) +
-      ": " + display;
-    pui::error(msg);
-    PLOG(error) << msg;
-  } else {
-    pui::success("command completed successfully");
-  }
 
 #else
   // POSIX: fork + execvp — shell is never involved.
@@ -218,7 +210,7 @@ static void runCmd(
   pid_t pid = fork();
   if (pid < 0) {
     pui::error("fork() failed for: " + display);
-    return;
+    return false;
   }
 
   if (pid == 0) {
@@ -262,33 +254,35 @@ static void runCmd(
       "s: " + display;
     pui::error(msg);
     PLOG(error) << msg;
-    return;
+    return false;
   }
 
   int exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+#endif
+
   if (exitCode != 0) {
     std::string msg = "process exited with code " + std::to_string(exitCode) +
       ": " + display;
     pui::error(msg);
     PLOG(error) << msg;
-  } else {
-    pui::success("command completed successfully");
+    return false;
   }
-#endif
+  pui::success("command completed successfully");
+  return true;
 }
 
 
-void runVABS(
+bool runVABS(
   const std::string &cmd_name, const std::vector<std::string> &args
   ) {
-  runCmd(cmd_name, args);
+  return runCmd(cmd_name, args);
 }
 
 
-void runSC(
+bool runSC(
   const std::string &cmd_name, const std::vector<std::string> &args
   ) {
-  runCmd(cmd_name, args);
+  return runCmd(cmd_name, args);
 }
 
 

@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - geometry: nsm circle `discrete by="angle"` 9 -> 7 deg
 - layup: lyp_le layer `5:4` -> `5:6`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

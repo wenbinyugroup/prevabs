@@ -24,7 +24,8 @@ enum class Level {
   title,    // banner / heading, bold
 };
 
-// Initialize stdout TTY detection and (optionally) attach a user log file.
+// Initialize stdout/stderr TTY detection and (optionally) attach a user log
+// file.
 // Pass an empty path to disable file mirroring. Safe to call once at startup.
 void init(const std::string &log_file_path = "");
 
@@ -37,8 +38,9 @@ void shutdown();
 void setColorEnabled(bool enabled);
 bool isColorEnabled();
 
-// Direct calls. Each call emits a single line to stdout and to the log file
-// (if attached), with a fixed prefix matching its level.
+// Direct calls. Each call emits a single line to the terminal and to the log
+// file (if attached), with a fixed prefix matching its level. warn and error
+// go to stderr; info, success and title go to stdout.
 void info   (const std::string &msg);
 void success(const std::string &msg);
 void warn   (const std::string &msg);

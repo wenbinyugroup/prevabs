@@ -28,7 +28,7 @@ Failure-index example for the UH-60A rotor-blade section.
 ## Run the example
 
 ```shell
-prevabs -i uh60a.xml --fi -e -v
+prevabs -i uh60a.xml --fi -e --visualize
 ```
 
 ---

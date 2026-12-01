@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - layup: first layer 0 -> 45 deg
 - material: `e2` 5 -> 6
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

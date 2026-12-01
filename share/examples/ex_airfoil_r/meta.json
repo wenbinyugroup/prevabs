@@ -23,5 +23,5 @@
   "preview": "mh104_s_m.png",
   "preview_caption": "Contour plot of recovered nodal stress SN11.",
   "preview_width": "6in",
-  "run_command": "prevabs -i mh104.xml --dh -e -v"
+  "run_command": "prevabs -i mh104.xml --dh -e --visualize"
 }

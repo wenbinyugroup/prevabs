@@ -492,7 +492,7 @@ Run the following command to build and homogenize the cross section:
 
 ::
 
-  prevabs -i box.xml --hm -v -e
+  prevabs -i box.xml --hm --visualize -e
 
 PreVABS calls Gmsh to generate and display the cross-section mesh, then calls
 VABS to perform the homogenization analysis. The resulting cross section is

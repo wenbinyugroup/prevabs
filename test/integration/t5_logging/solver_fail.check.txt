@@ -1,0 +1,8 @@
+# A solver that exits non-zero must make prevabs exit non-zero.
+# fail_solver(.cmd) always exits 3; on POSIX a bare name is not searched in
+# the working directory, so the solver is not found, which must fail too.
+exit=1
+args=--nopopup -e --config solver_fail.json
+contains=prevabs finished, but the solver failed
+absent=fatal exception:
+absent=command completed successfully

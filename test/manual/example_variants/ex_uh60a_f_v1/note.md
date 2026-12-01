@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - geometry: nsm circle `radius` 0.002928 -> 0.0025
 - layup: lyp_spar first layer `-20:15` -> `-20:12`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

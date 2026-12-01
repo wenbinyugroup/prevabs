@@ -5,3 +5,7 @@ support
 - fill_outside.check.txt
 - missing_general.xml
 - missing_general.check.txt
+- solver_fail.xml
+- solver_fail.check.txt
+- solver_fail.json
+- fail_solver.cmd

@@ -91,6 +91,8 @@ public:
 
 void addParserArguments(CLI::App &app) {
   app.formatter(std::make_shared<GroupedFormatter>());
+  // Handled before the required-option check, so it works without -i.
+  app.set_version_flag("-V,--version", VERSION_STRING);
   static std::string snapshot_on = "never";
   static std::string debug_level_str = "";
 
@@ -126,7 +128,8 @@ void addParserArguments(CLI::App &app) {
 
   // Solver / execution options
   auto *exec_group = app.add_option_group("Execution options");
-  exec_group->add_option("--ver", config.tool_ver, "Tool version (e.g. 3.0)");
+  exec_group->add_option("--solver-version", config.tool_ver,
+    "Solver version (e.g. 3.0)");
   exec_group->add_flag("--integrated", config.integrated_solver,
     "Use integrated solver (implies --execute)")->default_val(false);
   exec_group->add_flag("-e,--execute", config.execute,
@@ -134,11 +137,12 @@ void addParserArguments(CLI::App &app) {
 
   // Output / visualisation options
   auto *out_group = app.add_option_group("Output options");
-  out_group->add_flag("-v,--visualize", config.plot,
+  out_group->add_flag("--visualize", config.plot,
     "Visualize meshed cross section or contour plots")->default_val(false);
   out_group->add_flag("--nopopup", config.no_popup,
     "Do not open the Gmsh GUI window (same as gmsh -nopopup); "
-    "geo/msh files are still written when -v is given")->default_val(false);
+    "geo/msh files are still written when --visualize is given"
+  )->default_val(false);
   out_group->add_option("--gmsh-verbosity", config.app.gmsh_verbosity,
     "Gmsh log verbosity (0=silent, 1=errors, 2=warnings, 3=info, 5=debug)"
   )->default_val(2)->check(CLI::IsMember({0, 1, 2, 3, 5}));
@@ -280,14 +284,18 @@ std::string getCurrentDateTimeString() {
 }
 
 void emitRunCompletion(
-    const std::chrono::steady_clock::time_point &start_s) {
+    const std::chrono::steady_clock::time_point &start_s, bool solver_ok) {
   std::string s_dt_finish = getCurrentDateTimeString();
   auto stop_s = std::chrono::steady_clock::now();
   double tt = std::chrono::duration<double>(stop_s - start_s).count();
   std::ostringstream ss;
   ss << "total running time: " << tt << " sec";
 
-  pui::success("prevabs finished (" + s_dt_finish + ")");
+  if (solver_ok) {
+    pui::success("prevabs finished (" + s_dt_finish + ")");
+  } else {
+    pui::error("prevabs finished, but the solver failed (" + s_dt_finish + ")");
+  }
   pui::info(ss.str());
 }
 
@@ -834,15 +842,18 @@ int main(int argc, char **argv) {
       pmodel_uptr->dehomogenize();
     }
 
+    // A solver failure does not stop plotting/finalizing, but makes the
+    // process exit non-zero.
+    bool solver_ok = true;
     if (config.execute) {
       PLogContext execute_context("execute solver");
-      pmodel_uptr->run();
+      solver_ok = pmodel_uptr->run();
     }
 
     if (config.plot) {
       PLogContext plot_context("plot outputs");
       pmodel_uptr->plot([&]() {
-        emitRunCompletion(start_s);
+        emitRunCompletion(start_s, solver_ok);
         completion_reported = true;
         pui::info("launching Gmsh GUI; close the window to let prevabs exit");
       });
@@ -853,10 +864,10 @@ int main(int argc, char **argv) {
     initialized = false;
 
     if (!completion_reported) {
-      emitRunCompletion(start_s);
+      emitRunCompletion(start_s, solver_ok);
     }
     clearProgressContext();
-    return 0;
+    return solver_ok ? 0 : 1;
   }
   catch (const std::exception &e) {
     const std::string fatal_msg = std::string("fatal exception: ") + e.what();

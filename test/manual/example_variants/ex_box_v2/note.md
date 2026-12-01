@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - material: `nu12` 0.30 -> 0.25
 - layup: layer `15:6` -> `45:4`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

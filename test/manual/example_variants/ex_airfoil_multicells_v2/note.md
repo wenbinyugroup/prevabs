@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - geometry: web8 anchor x 0.8 -> 0.85
 - layup: layup1 layer `20:18` -> `20:16`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

@@ -98,5 +98,5 @@ suppress them. See [](../guide/config.md) for details.
 
 PreVABS does **not** validate the option names or values; it only passes them
 through. An invalid option is reported by Gmsh itself when the `.opt` file is
-loaded (which only happens when visualizing with `-v`), and does not affect the
+loaded (which only happens when visualizing with `--visualize`), and does not affect the
 analysis results.

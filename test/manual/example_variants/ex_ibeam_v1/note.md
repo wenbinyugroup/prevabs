@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - geometry: bottom-left depth y -3 -> -3.5
 - layup: web layer `0:4` -> `0:6`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

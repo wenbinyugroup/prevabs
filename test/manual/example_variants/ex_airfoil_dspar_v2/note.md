@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - layup: lyp_te layer `43:8` -> `43:6`
 - layup: lyp_le angle `51:1` -> `45:1`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

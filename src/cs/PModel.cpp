@@ -410,7 +410,7 @@ void PModel::dehomogenize() {
 
 
 
-void PModel::run() {
+bool PModel::run() {
   PLogContext run_context("run solver");
 
     PLOG(info) << "running " + config.tool_name + " for " + config.msg_analysis;
@@ -418,6 +418,7 @@ void PModel::run() {
 
 
   std::vector<std::string> cmd_args;
+  bool ok = true;
 
   if (config.isVABS()) {
     cmd_args.push_back(config.file_name_vsc);
@@ -432,7 +433,7 @@ void PModel::run() {
         cmd_args.push_back(std::to_string(_pp_data.load_cases.size()));
       }
 
-      runVABS(config.app.tools.vabs, cmd_args);
+      ok = runVABS(config.app.tools.vabs, cmd_args);
     }
   }
 
@@ -449,13 +450,14 @@ void PModel::run() {
       cmd_args.push_back("3D");
     }
     cmd_args.push_back(config.sc_option);
-    runSC(config.app.tools.swiftcomp, cmd_args);
+    ok = runSC(config.app.tools.swiftcomp, cmd_args);
 
   }
 
 
   PLOG(info) << " [" + config.tool_name + " Messages End] ";
     PLOG(info) << "running " + config.tool_name + " for " + config.msg_analysis + " -- done";
+  return ok;
 }
 
 

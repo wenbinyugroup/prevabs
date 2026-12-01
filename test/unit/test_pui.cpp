@@ -10,15 +10,17 @@
 
 namespace {
 
-// Capture std::cout into a stringstream for the duration of the scope.
-class CoutCapture {
+// Capture an ostream (std::cout / std::cerr) for the duration of the scope.
+class StreamCapture {
  public:
-  CoutCapture() : _saved(std::cout.rdbuf(_buf.rdbuf())) {}
-  ~CoutCapture() { std::cout.rdbuf(_saved); }
+  explicit StreamCapture(std::ostream &os = std::cout)
+      : _os(os), _saved(os.rdbuf(_buf.rdbuf())) {}
+  ~StreamCapture() { _os.rdbuf(_saved); }
 
   std::string str() const { return _buf.str(); }
 
  private:
+  std::ostream      &_os;
   std::stringstream  _buf;
   std::streambuf*    _saved;
 };
@@ -47,21 +49,48 @@ TEST_CASE("pui: plain output (no color) carries fixed prefix",
   pui::init();
   pui::setColorEnabled(false);
 
-  CoutCapture cap;
+  StreamCapture cap;
+  StreamCapture cap_err(std::cerr);
   pui::info("hello");
   pui::success("done");
   pui::warn("careful");
   pui::error("nope");
 
   const std::string out = cap.str();
+  const std::string err = cap_err.str();
 
   CHECK(out.find("==> hello") != std::string::npos);
   CHECK(out.find("OK  done")  != std::string::npos);
-  CHECK(out.find("!!  careful") != std::string::npos);
-  CHECK(out.find("xx  nope")  != std::string::npos);
+  CHECK(err.find("!!  careful") != std::string::npos);
+  CHECK(err.find("xx  nope")  != std::string::npos);
 
   // No ANSI escape sequences (no ESC byte) in plain mode.
   CHECK(out.find('\x1b') == std::string::npos);
+  CHECK(err.find('\x1b') == std::string::npos);
+
+  pui::shutdown();
+}
+
+
+TEST_CASE("pui: warn/error go to stderr only, info/success to stdout only",
+          "[pui]") {
+  pui::init();
+  pui::setColorEnabled(false);
+
+  StreamCapture cap;
+  StreamCapture cap_err(std::cerr);
+  pui::info("progress");
+  pui::success("result");
+  pui::warn("careful");
+  pui::error("nope");
+
+  const std::string out = cap.str();
+  const std::string err = cap_err.str();
+
+  CHECK(out.find("careful")  == std::string::npos);
+  CHECK(out.find("nope")     == std::string::npos);
+  CHECK(err.find("progress") == std::string::npos);
+  CHECK(err.find("result")   == std::string::npos);
 
   pui::shutdown();
 }
@@ -72,7 +101,7 @@ TEST_CASE("pui: color mode injects ANSI escape sequences",
   pui::init();
   pui::setColorEnabled(true);
 
-  CoutCapture cap;
+  StreamCapture cap;
   pui::info("colored");
   const std::string out = cap.str();
 
@@ -90,7 +119,7 @@ TEST_CASE("pui: title bold-only, no prefix",
   pui::init();
   pui::setColorEnabled(false);
 
-  CoutCapture cap;
+  StreamCapture cap;
   pui::title("PreVABS 2.0.0");
   const std::string out = cap.str();
 
@@ -109,9 +138,12 @@ TEST_CASE("pui: messages mirror to log file without color codes",
   pui::init(path);
   pui::setColorEnabled(true);   // even with color, file must stay plain
 
-  CoutCapture cap;
+  StreamCapture cap;
+  StreamCapture cap_err(std::cerr);
   pui::info("read airfoil");
   pui::success("homogenization done");
+  pui::warn("thin layer");
+  pui::error("solver failed");
 
   pui::shutdown();   // closes the file
 
@@ -119,6 +151,8 @@ TEST_CASE("pui: messages mirror to log file without color codes",
 
   CHECK(contents.find("==> read airfoil") != std::string::npos);
   CHECK(contents.find("OK  homogenization done") != std::string::npos);
+  CHECK(contents.find("!!  thin layer") != std::string::npos);
+  CHECK(contents.find("xx  solver failed") != std::string::npos);
   CHECK(contents.find('\x1b') == std::string::npos);
 
   std::remove(path.c_str());
@@ -130,7 +164,7 @@ TEST_CASE("pui::Stream: collects << output and emits on destruction",
   pui::init();
   pui::setColorEnabled(false);
 
-  CoutCapture cap;
+  StreamCapture cap;
   {
     PUI_INFO << "loading " << 42 << " points";
   }

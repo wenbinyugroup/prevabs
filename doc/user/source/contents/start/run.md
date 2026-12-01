@@ -11,18 +11,18 @@ If you have already added the folder where you stored VABS, Gmsh and PreVABS to 
 ### On Windows:
 
 ```bash
-prevabs -i examples\ex_airfoil\mh104.xml --hm -v
+prevabs -i examples\ex_airfoil\mh104.xml --hm --visualize
 ```
 
 ### On Linux:
 
 ```bash
-prevabs -i examples/ex_airfoil/mh104.xml --hm -v
+prevabs -i examples/ex_airfoil/mh104.xml --hm --visualize
 ```
 
 The first option `-i` indicates the path and name for the cross section file (`ex_airfoil/mh104.xml` for this case).
 `--hm` (or `--homogenization`) requests homogenization, where the meshed cross section is built and a VABS/SwiftComp input file is generated.
-`-v` (or `--visualize`) opens Gmsh to visualize the meshed cross section.
+`--visualize` opens Gmsh to visualize the meshed cross section.
 
 PreVABS will read the parametric input files and generate the meshed cross section.
 
@@ -77,11 +77,19 @@ prevabs -i <main_input_file_name.xml> <mode> [options]
 |-------------------------|-------------|
 | `-e`, `--execute`       | Run VABS/SwiftComp after generating the input |
 | `--integrated`          | Use the integrated VABS solver (implies `--execute`; VABS only) |
-| `-v`, `--visualize`     | Visualize the meshed cross section, or contour plots after recovery |
-| `--nopopup`             | Do not open the Gmsh GUI window; geo/msh files are still written when `-v` is given |
+| `--visualize`           | Visualize the meshed cross section, or contour plots after recovery |
+| `--nopopup`             | Do not open the Gmsh GUI window; geo/msh files are still written when `--visualize` is given |
 | `--gmsh-verbosity <n>`  | Gmsh log verbosity (0=silent, 1=errors, 2=warnings, 3=info, 5=debug; default 2) |
-| `--ver <x>`             | Tool version (e.g. `4.0`) |
+| `--solver-version <x>`  | Solver version (e.g. `4.0`) |
 | `-d`, `--debug`         | Debug mode |
+| `-V`, `--version`       | Print the PreVABS version and exit |
+| `-h`, `--help`          | Print help and exit |
+
+### Exit status and output
+
+PreVABS exits with `0` on success and a non-zero code on failure, including when the solver run with `-e` exits non-zero, times out, or cannot be found.
+Progress messages go to stdout; warnings (`!!`) and errors (`xx`) go to stderr.
+Both are also written to `<cross_section>.log`.
 
 
 
@@ -93,7 +101,7 @@ Some possible use cases are given below.
 ### Case 1: Build cross section from parametric input files
 
 ```bash
-prevabs -i <cross_section_file_name.xml> --hm -v
+prevabs -i <cross_section_file_name.xml> --hm --visualize
 ```
 
 In this case, parametric input files are prepared for the first time, and one may want to check the correctness of these files and whether the cross section can be built as designed.
@@ -121,7 +129,7 @@ prevabs -i <cross_section_file_name.xml> --hm --vabs --integrated
 ### Case 3: Recover 3D stress/strain and plot
 
 ```bash
-prevabs -i <cross_section_file_name.xml> --dh -e -v
+prevabs -i <cross_section_file_name.xml> --dh -e --visualize
 ```
 
 After getting the results from a 1D beam analysis, one may want to find the local strains and stresses of a cross section at some location along the beam.

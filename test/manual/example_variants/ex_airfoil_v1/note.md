@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - layup: layup1 layer `20:18` -> `20:20`
 - layup: layup2 layer `20:33` -> `20:30`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

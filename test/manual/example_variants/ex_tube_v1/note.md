@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - material: `e1` 1.03e10 -> 1.2e10
 - layup: stack code `[(45/-45):2/0:2/90]s` -> `[0/90/45/-45]s`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

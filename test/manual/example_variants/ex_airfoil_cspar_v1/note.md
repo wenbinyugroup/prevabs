@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - segment: lyp_spar_3 range begin/end 0.2/0.8 -> 0.15/0.85
 - layup: lyp_spar_1 layer `45:8` -> `45:10`
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

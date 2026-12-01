@@ -23,8 +23,8 @@ Quantity, Value
 
 ## Output note
 
-`--dh` writes the global-load auxiliary file used by VABS for recovery, `-e` executes the recovery analysis, and `-v` opens Gmsh to display the recovered fields.
-To only generate the auxiliary file without executing or plotting, drop the `-e -v` flags.
+`--dh` writes the global-load auxiliary file used by VABS for recovery, `-e` executes the recovery analysis, and `--visualize` opens Gmsh to display the recovered fields.
+To only generate the auxiliary file without executing or plotting, drop the `-e --visualize` flags.
 
 The key additional output is `mh104.sg.glb`.
 
@@ -45,7 +45,7 @@ The key additional output is `mh104.sg.glb`.
 ## Run the example
 
 ```shell
-prevabs -i mh104.xml --dh -e -v
+prevabs -i mh104.xml --dh -e --visualize
 ```
 
 ---

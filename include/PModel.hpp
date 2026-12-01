@@ -530,7 +530,7 @@ public:
 
 
   // Execution
-  void run();
+  bool run();  // false if the solver failed or timed out
 
 
   // Plot functions

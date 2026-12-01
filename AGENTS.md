@@ -186,9 +186,10 @@ test\run-integration-tests.cmd clean -Filter t6
 The `vabs` mode bypasses CTest and runs `prevabs -i <case>.xml --hm -e` directly
 for every `main` case, executing VABS, then summarises pass/fail in
 `test/integration/build_msvc/vabs-report.md`. A case PASSes only when prevabs
-exits 0 **and** VABS wrote `<case>.sg.K` (prevabs returns 0 even when VABS
-fails, so the output file is the real success signal); otherwise it is reported
-as `BUILD-FAIL`, `VABS-FAIL`, or `TIMEOUT`.
+exits 0 **and** VABS wrote `<case>.sg.K` (prevabs exits non-zero when VABS
+exits non-zero, but VABS sometimes prints an error and exits 0, so the output
+file is checked too); otherwise it is reported as `BUILD-FAIL`, `VABS-FAIL`,
+or `TIMEOUT`.
 
 ```powershell
 # Execute VABS for every case and summarise
@@ -278,7 +279,7 @@ Schema (see `prevabs.example.json`; all fields optional):
   as-is, strings quoted). `writeGmshOpt` emits `general` + the current-mode
   section, verbatim. Options merge per-key across config levels. PreVABS does
   not validate names/values; an invalid option is surfaced by Gmsh itself when
-  the `.opt` is loaded (only with `-v`).
+  the `.opt` is loaded (only with `--visualize`).
 
 The **default** Gmsh view options are not hard-coded: they ship in
 `share/prevabs.json`, copied next to the executable (by the CMake post-build
@@ -387,8 +388,9 @@ test/
 - Functions: `pui::info` (`==>`), `pui::success` (`OK`), `pui::warn` (`!!`),
   `pui::error` (`xx`), `pui::title` (bold banner).
 - Stream form: `PUI_INFO << "loading " << n << " points";`
-- Output goes to stdout (with ANSI color when stdout is a TTY) and is
-  mirrored to the user log file `*.log` without color codes.
+- `info`/`success`/`title` go to stdout, `warn`/`error` to stderr (each with
+  ANSI color when that stream is a TTY); all are mirrored to the user log file
+  `*.log` without color codes.
 - Rule of thumb:
   - "user wants to know what the program is doing" → `pui::info`
   - "developer wants to know internal state" → `PLOG(debug)`

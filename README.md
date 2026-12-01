@@ -128,12 +128,15 @@ Analysis tool (optional)
 Additional options
 ------------------
 
---ver <version>         Tool version (e.g. 3.0)
+--solver-version <v>    Solver version (e.g. 3.0)
 --integrated            Use integrated solver (implies --execute)
 -e, --execute           Execute VABS/SwiftComp after generating input
--v, --visualize         Visualize meshed cross section or contour plots
+--visualize             Visualize meshed cross section or contour plots
+--nopopup               With --visualize, write geo/msh files without opening Gmsh
 --gmsh-verbosity <n>    Gmsh log verbosity (0=silent, 1=errors, 2=warnings, 3=info, 5=debug)
 -d, --debug             Debug mode
+-V, --version           Print the version and exit
+-h, --help              Print help and exit
 ````
 
 ## Build from source

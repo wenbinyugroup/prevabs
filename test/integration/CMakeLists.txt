@@ -82,6 +82,21 @@ function(register_logging_checks dir_name)
     endforeach()
 endfunction()
 
+# Command-line conventions (no input file needed). Each passes on its output.
+add_test(NAME cli/version COMMAND "${PREVABS}" --version)
+add_test(NAME cli/version_short COMMAND "${PREVABS}" -V)
+set_tests_properties(cli/version cli/version_short PROPERTIES
+    PASS_REGULAR_EXPRESSION "^[0-9]+\\.[0-9]+\\.[0-9]+")
+# -v (old --visualize) and --ver (now --solver-version) must be rejected.
+add_test(NAME cli/no_short_v
+    COMMAND "${PREVABS}" -i none.xml --hm -v)
+add_test(NAME cli/no_ver
+    COMMAND "${PREVABS}" -i none.xml --hm --ver 3.0)
+set_tests_properties(cli/no_short_v cli/no_ver PROPERTIES
+    PASS_REGULAR_EXPRESSION "not expected")
+set_tests_properties(cli/version cli/version_short cli/no_short_v cli/no_ver
+    PROPERTIES TIMEOUT 15 LABELS cli)
+
 # Discover every t* subdirectory and register its tests.
 file(GLOB _dirs
     LIST_DIRECTORIES TRUE

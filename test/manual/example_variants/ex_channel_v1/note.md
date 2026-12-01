@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - material: `nu` 0.49 -> 0.33
 - material: lamina `thickness` 0.001524 -> 0.002
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

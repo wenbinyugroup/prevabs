@@ -12,4 +12,4 @@ element type/shape are kept as in the base). **5 changes:**
 - geometry: spar TE bottom point x2 0.6 -> 0.62
 - geometry: non-structural-mass circle `radius` 0.006 -> 0.005
 
-Run mode: `prevabs -i <input>.xml --hm -v --nopopup -e` (build + VABS).
+Run mode: `prevabs -i <input>.xml --hm --visualize --nopopup -e` (build + VABS).

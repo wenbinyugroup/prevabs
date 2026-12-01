@@ -296,12 +296,9 @@ function Invoke-Example($Case, [int]$Timeout) {
     } else {
       Get-LastOutputLine $combined
     }
-  } elseif ($failureMessage) {
-    # Solver launch/execution errors currently do not propagate to prevabs's
-    # process exit code, so known failure diagnostics must also fail the case.
-    $status = "FAIL"
-    $message = $failureMessage
   } elseif ($ExecuteVabs) {
+    # VABS sometimes prints an error and exits 0, so also require its success
+    # line and a fresh result file.
     $vabsReportedSuccess = $combined -match
       "(?im)^\s*VABS finished successfully\s*$"
     $vabsOutputInfo = Get-Item $Case.vabsOutput -ErrorAction SilentlyContinue
