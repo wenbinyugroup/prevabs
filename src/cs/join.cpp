@@ -737,13 +737,26 @@ void PComponent::joinSegments(Segment *s, int e, const BuilderConfig &bcfg) {
     // user: it is intended for a hanging end, but it also happens when the
     // default middle split of a two-end segment falls outside the
     // dependency, leaving all contacts in the other half.
-    PUI_WARN << "component '" << _name << "', segment '" << s->getName()
-             << "': the " << (e == 0 ? "head" : "tail")
-             << " does not reach any dependency and is left free. If it"
-             << " should end on a dependency, check the baseline extent or"
-             << " set the split point with <split>; if it is meant to be"
-             << " free, set free=\"" << (e == 0 ? "head" : "tail")
-             << "\" on the segment.";
+    // A split half is named after the input <segment>, and free= on that
+    // segment also turns the split off: say so, or the advice misleads.
+    const char *end_name = (e == 0) ? "head" : "tail";
+    if (s->isSplitHalf()) {
+      PUI_WARN << "component '" << _name << "', " << s->inputRef()
+               << ": the " << end_name << " does not reach any dependency"
+               << " and is left free. The segment is split in two so that"
+               << " each end can join a dependency, and the " << end_name
+               << " half touches none. If the " << end_name << " should end"
+               << " on a dependency, move the split point with <split> so"
+               << " that each half touches it, or check the baseline extent;"
+               << " if it is meant to be free, set free=\"" << end_name
+               << "\" on the segment (it is then not split).";
+    } else {
+      PUI_WARN << "component '" << _name << "', " << s->inputRef()
+               << ": the " << end_name << " does not reach any dependency"
+               << " and is left free. If it should end on a dependency,"
+               << " check the baseline extent; if it is meant to be free,"
+               << " set free=\"" << end_name << "\" on the segment.";
+    }
     createSegmentFreeEnd(s, e, bcfg);
     return;
   }

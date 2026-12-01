@@ -65,6 +65,11 @@ private:
   std::vector<int> _prev_bound_indices, _next_bound_indices;
   dcel::PDCELFace *_face;
   int _free; // Free end. 0 (head) or 1 (tail)
+  // How the input refers to this segment, for user messages (a split half's
+  // own name is generated and does not appear in the input).
+  std::string _input_ref;
+  // One of the two halves a two-end dependent <segment> is split into.
+  bool _split_half{false};
   dcel::PDCELVertex *_head_vertex_offset, *_tail_vertex_offset;
   BaseOffsetMap _base_offset_indices_pairs;
   // Per-offset-vertex origin tag, parallel to `_curve_offset->vertices()`.
@@ -126,6 +131,10 @@ public:
   std::string getLayupside() { return _layupside; }
   int getLevel() { return _level; }
   int free() { return _free; }
+  std::string inputRef() {
+    return _input_ref.empty() ? "segment '" + _name + "'" : _input_ref;
+  }
+  bool isSplitHalf() { return _split_half; }
   // Returns +1 for "left" and -1 for "right" with respect to the directed
   // base curve. Invalid values assert via requireValidLayupSide().
   int layupSide();
@@ -178,6 +187,8 @@ public:
 
   void setLevel(int level) { _level = level; }
   void setFreeEnd(int fe) { _free = fe; }
+  void setInputRef(const std::string &ref) { _input_ref = ref; }
+  void setSplitHalf(bool b) { _split_half = b; }
   void setPrevSegment(Segment *seg) { _prev = seg; }
   void setNextSegment(Segment *seg) { _next = seg; }
   void setPrevBound(SVector3 &bound) { _prev_bound = bound; }

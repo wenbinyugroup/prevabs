@@ -401,6 +401,50 @@ TEST_CASE("readXMLElementComponentLaminate: dependent split keeps user "
   CHECK(mid->y() == Catch::Approx(0.5));
 }
 
+TEST_CASE("readXMLElementComponentLaminate: split halves refer to the "
+          "input segment, not their generated names",
+          "[io][component][laminate][split]") {
+  CrossSection::used_material_index = 0;
+  CrossSection::used_layertype_index = 0;
+  Segment::count_tmp = 0;
+
+  PModel model;
+  makeStraightBaseline(model, "bsl");
+  makeSingleLayerLayup(model, "lay1");
+
+  auto readOne = [&](const std::string &segment_open, PComponent &component) {
+    CrossSection cross_section("cs");
+    readLaminateComponentXmlDependent(
+      "<component name=\"comp1\">" + segment_open +
+          "<baseline>bsl</baseline><layup>lay1</layup>"
+        "</segment>"
+      "</component>",
+      component, model, cross_section, {"comp0"});
+  };
+
+  // Unnamed: the generated sgm_1_1 / sgm_1_2 appear nowhere in the input.
+  PComponent unnamed;
+  readOne("<segment>", unnamed);
+  REQUIRE(unnamed.segments().size() == 2);
+  for (Segment *s : unnamed.segments()) {
+    CHECK(s->isSplitHalf());
+    CHECK(s->inputRef() == "segment on baseline 'bsl'");
+  }
+
+  PComponent named;
+  readOne("<segment name=\"web\">", named);
+  REQUIRE(named.segments().size() == 2);
+  CHECK(named.segments()[1]->getName() == "web_2");
+  CHECK(named.segments()[1]->inputRef() == "segment 'web'");
+
+  // free= turns the split off: one segment, not a half.
+  PComponent with_free;
+  readOne("<segment name=\"web\" free=\"tail\">", with_free);
+  REQUIRE(with_free.segments().size() == 1);
+  CHECK_FALSE(with_free.segments()[0]->isSplitHalf());
+  CHECK(with_free.segments()[0]->inputRef() == "segment 'web'");
+}
+
 TEST_CASE("readXMLElementComponentLaminate: unknown <location> point throws",
           "[io][component][laminate][error]") {
   using Catch::Matchers::ContainsSubstring;

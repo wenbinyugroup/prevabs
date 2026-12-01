@@ -4,7 +4,7 @@
 
 - 2.1.1 (2026/12)
   - **New**
-    - **Laminate**: A warning now reports a dependent segment end that does not reach any dependency and is left free, with how to fix it (adjust the baseline or `<split>`, or declare `free="head"`/`"tail"`). This typically appears when a two-end segment's default middle split falls outside the dependency.
+    - **Laminate**: A warning now reports a dependent segment end that does not reach any dependency and is left free, with how to fix it (check the baseline extent, move the split point with `<split>`, or declare `free="head"`/`"tail"`). This typically appears when a two-end segment's default middle split falls outside the dependency. The segment is named as in the input (by its baseline if it has no name).
     - **Error reporting**: A segment whose offset or shell build fails now stops the run with an error naming the segment, instead of continuing with an empty offset and crashing later.
     - **Laminate**: A `<split>` point of a dependent segment must be an interior vertex of its baseline; any other point is now reported as an error.
   - **Fix**

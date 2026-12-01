@@ -5,3 +5,4 @@ main
 
 support
 - materials.xml
+- t.check.txt

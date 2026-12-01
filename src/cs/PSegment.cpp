@@ -346,6 +346,8 @@ Segment::Segment(Segment &&other) noexcept
       _next_bound_indices(std::move(other._next_bound_indices)),
       _face(other._face),
       _free(other._free),
+      _input_ref(std::move(other._input_ref)),
+      _split_half(other._split_half),
       _head_vertex_offset(other._head_vertex_offset),
       _tail_vertex_offset(other._tail_vertex_offset),
       _base_offset_indices_pairs(std::move(other._base_offset_indices_pairs)),
@@ -396,6 +398,8 @@ Segment &Segment::operator=(Segment &&other) noexcept {
   _next_bound_indices = std::move(other._next_bound_indices);
   _face = other._face;
   _free = other._free;
+  _input_ref = std::move(other._input_ref);
+  _split_half = other._split_half;
   _head_vertex_offset = other._head_vertex_offset;
   _tail_vertex_offset = other._tail_vertex_offset;
   _base_offset_indices_pairs = std::move(other._base_offset_indices_pairs);

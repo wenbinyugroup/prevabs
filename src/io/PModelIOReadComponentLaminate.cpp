@@ -264,6 +264,11 @@ int readXMLElementComponentLaminate(
         "cannot find baseline '" + baselineName + "' in segment '" + segmentName + "'"
       );
     }
+    // What the user sees in the input: an unnamed segment is known only by
+    // its baseline.
+    const std::string input_ref = p_xa_name
+      ? "segment '" + segmentName + "'"
+      : "segment on baseline '" + baselineName + "'";
     Layup *p_layup = pmodel->getLayupByName(layupName);
 
     if (p_layup != nullptr) {
@@ -383,6 +388,8 @@ int readXMLElementComponentLaminate(
         if (i_freeend == 0 || i_freeend == -1) {
           p_sgm_1->setFreeEnd(i_freeend);
         }
+        p_sgm_1->setInputRef(input_ref);
+        p_sgm_1->setSplitHalf(true);
         p_sgm_1->setMatOrient1(p_component->getMatOrient1());
         p_sgm_1->setMatOrient2(p_component->getMatOrient2());
         p_component->addSegment(p_sgm_1);
@@ -391,6 +398,8 @@ int readXMLElementComponentLaminate(
         if (i_freeend == 1 || i_freeend == -1) {
           p_sgm_2->setFreeEnd(i_freeend);
         }
+        p_sgm_2->setInputRef(input_ref);
+        p_sgm_2->setSplitHalf(true);
         p_sgm_2->setMatOrient1(p_component->getMatOrient1());
         p_sgm_2->setMatOrient2(p_component->getMatOrient2());
         p_component->addSegment(p_sgm_2);
@@ -402,6 +411,7 @@ int readXMLElementComponentLaminate(
         Segment *p_segment =
             new Segment(seg_name, baseline_copy, layup, side, 0);
         p_segment->setFreeEnd(i_freeend);
+        p_segment->setInputRef(input_ref);
         p_segment->setMatOrient1(p_component->getMatOrient1());
         p_segment->setMatOrient2(p_component->getMatOrient2());
 

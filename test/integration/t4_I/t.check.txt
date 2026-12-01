@@ -1,0 +1,7 @@
+# A split half of an unnamed dependent segment: the free-end warning must
+# name what the input shows (component, baseline), not the generated half.
+exit=0
+args=--nopopup
+contains=component 'cpwebl', segment on baseline 'blweb': the head does not reach any dependency
+contains=set free="head" on the segment (it is then not split)
+absent=sgm_1
