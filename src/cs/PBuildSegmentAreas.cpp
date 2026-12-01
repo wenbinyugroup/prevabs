@@ -825,9 +825,13 @@ bool layeredFaceContainsVertex(
 
 std::vector<PDCELFace *> splitLayerBandIntoCells(
     PDCELFace *band_face, const LayeredCurve& inner,
-    const LayeredCurve& outer, bool is_closed, int side, double dist,
+    const LayeredCurve& outer_in, bool is_closed, int side, double dist,
     PDCEL *dcel, const std::string& segment_name,
     const BaseOffsetMap* precomputed_map = nullptr) {
+  // Non-owning view of the outer curve; re-ordered below so the staircase's
+  // offset indices address the same vertex order the plan was built in.
+  LayeredCurve outer = outer_in;
+  outer.owns_vertices = false;
   std::vector<PDCELFace *> cells;
   // note-build-laminate-segment.md §2.1.4-2.1.5: build the staircase vertex
   // mapping between this layer's inner (base) and outer (offset) curves, then
@@ -854,6 +858,25 @@ std::vector<PDCELFace *> splitLayerBandIntoCells(
         prevabs::geo::readPairingAlgoEnv());
     local_map = plan.id_pairs;
     plan_ok = plan.ok;
+    // A closed plan rotates the offset ring (findRotationStart) and its
+    // id_pairs index that ROTATED order. Rotate our vertex view the same way,
+    // or every connector lands k vertices off.
+    if (plan_ok && is_closed && !plan.offset_points.empty()) {
+      const SPoint2& p0 = plan.offset_points.front();
+      std::size_t s = 0;
+      for (; s < outer.points.size(); ++s) {
+        if (outer.points[s].x() == p0.x() && outer.points[s].y() == p0.y())
+          break;
+      }
+      if (s < outer.points.size() && s > 0) {
+        std::rotate(outer.points.begin(), outer.points.begin() + s,
+                    outer.points.end());
+        std::rotate(outer.vertices.begin(), outer.vertices.begin() + s,
+                    outer.vertices.end());
+      }
+      prevabs::debug::segmentTracePush(
+          "closed band plan rotation=" + std::to_string(s));
+    }
   }
   const BaseOffsetMap& pairs =
       (precomputed_map != nullptr) ? *precomputed_map : local_map;

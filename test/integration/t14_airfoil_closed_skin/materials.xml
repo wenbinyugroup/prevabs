@@ -1,0 +1,25 @@
+<materials>
+  <material name="carbon_epoxy" type="transversely isotropic">
+    <density>1580</density>
+    <elastic><e1>135e9</e1><e2>9.2e9</e2><g12>4.8e9</g12><nu12>0.29</nu12><nu23>0.38</nu23></elastic>
+  </material>
+  <material name="glass_epoxy" type="transversely isotropic">
+    <density>1900</density>
+    <elastic><e1>43e9</e1><e2>12e9</e2><g12>4.5e9</g12><nu12>0.27</nu12><nu23>0.35</nu23></elastic>
+  </material>
+  <material name="light_foam" type="isotropic">
+    <density>65</density><elastic><e>65e6</e><nu>0.28</nu></elastic>
+  </material>
+  <material name="dense_foam" type="isotropic">
+    <density>165</density><elastic><e>230e6</e><nu>0.31</nu></elastic>
+  </material>
+  <material name="polymer" type="isotropic">
+    <density>1150</density><elastic><e>2.5e9</e><nu>0.35</nu></elastic>
+  </material>
+  <material name="aluminum" type="isotropic">
+    <density>2700</density><elastic><e>69e9</e><nu>0.33</nu></elastic>
+  </material>
+  <lamina name="carbon"><material>carbon_epoxy</material><thickness>0.00040</thickness></lamina>
+  <lamina name="glass"><material>glass_epoxy</material><thickness>0.00060</thickness></lamina>
+  <lamina name="core"><material>light_foam</material><thickness>0.00120</thickness></lamina>
+</materials>

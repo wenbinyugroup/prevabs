@@ -1,0 +1,41 @@
+<cross_section name="20261129_airfoil_29_hq359_anisotropic_core" format="1">
+  <include>
+    <material>materials</material>
+  </include>
+  <analysis>
+    <model>1</model>
+  </analysis>
+  <general>
+    <mesh_size>0.012</mesh_size>
+    <element_type>quadratic</element_type>
+    <scale>1.25</scale>
+  </general>
+  <baselines>
+    <line name="profile" type="airfoil">
+      <points data="file" format="selig" header="1">hq359.dat</points>
+    </line>
+    <point name="seed_1">0.17 0.03739964</point>
+    <point name="seed_2">0.39 0.0164216</point>
+    <point name="seed_3">0.7 0.0367838</point>
+  </baselines>
+  <layups>
+    <layup name="skin_stack">
+      <layer lamina="glass">32</layer>
+      <layer lamina="carbon">0</layer>
+      <layer lamina="carbon">-32</layer>
+    </layup>
+  </layups>
+  <component name="skin">
+    <segment>
+      <baseline>profile</baseline>
+      <layup>skin_stack</layup>
+    </segment>
+  </component>
+  <component name="full_core" type="fill" depend="skin">
+    <location>seed_2</location>
+    <material>carbon_epoxy</material>
+    <theta1>29</theta1>
+    <theta3>-17</theta3>
+    <mesh_size at="seed_1,seed_2,seed_3">0.0035</mesh_size>
+  </component>
+</cross_section>

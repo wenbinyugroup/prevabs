@@ -1,0 +1,35 @@
+<cross_section name="20261129_airfoil_01_ah85l120_mirrored_skin" format="1">
+  <include>
+    <material>materials</material>
+  </include>
+  <analysis>
+    <model>1</model>
+  </analysis>
+  <general>
+    <translate>-0.31 0.012</translate>
+    <scale>0.68</scale>
+    <rotate>31</rotate>
+    <mesh_size>0.006</mesh_size>
+    <element_type>quadratic</element_type>
+  </general>
+  <baselines>
+    <line name="profile" type="airfoil">
+      <points data="file" format="selig" header="1">ah85l120.dat</points>
+      <flip axis="3" loc="0.015">1</flip>
+      <reverse>1</reverse>
+    </line>
+  </baselines>
+  <layups>
+    <layup name="skin_stack">
+      <layer lamina="glass">35</layer>
+      <layer lamina="carbon">0</layer>
+      <layer lamina="carbon">-35</layer>
+    </layup>
+  </layups>
+  <component name="skin">
+    <segment>
+      <baseline position="middle">profile</baseline>
+      <layup>skin_stack</layup>
+    </segment>
+  </component>
+</cross_section>

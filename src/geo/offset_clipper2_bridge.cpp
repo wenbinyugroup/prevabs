@@ -419,11 +419,12 @@ void reanchorDroppedRanges(BaseOffsetMap& id_pairs,
 // restores the 1:1 base↔offset count so the layered-offset path no longer
 // falls back to the fragile legacy builder.
 //
-// OPEN inputs only: a closed staircase wraps (modular) and ends with the
-// (N, M) wrap pair, which this linear re-index does not model.
+// Also applies to CLOSED inputs: a coincident pair left in a closed shell
+// is merged into one DCEL vertex on insertion, leaving a self-loop edge
+// that corrupts the closed layer carve. The closed (N, M) wrap pair is
+// re-indexed through remap[n_off].
 // ===========================================================================
 void collapseCoincidentOffsetSteps(ReverseMatchPlan& m) {
-  if (m.closed) return;
   if (m.offset_points.size() < 2 || m.id_pairs.size() < 2) return;
 
   // Coincidence threshold: comfortably above the Clipper2 precision=8
@@ -434,9 +435,10 @@ void collapseCoincidentOffsetSteps(ReverseMatchPlan& m) {
   const int n_off = static_cast<int>(m.offset_points.size());
   std::vector<bool> drop(n_off, false);
   for (std::size_t i = 1; i < m.id_pairs.size(); ++i) {
-    const int db = m.id_pairs[i].base   - m.id_pairs[i - 1].base;
+    // Any step that advances the offset (vertical or diagonal) may land on a
+    // coincident vertex; folding it leaves a valid (horizontal) step.
     const int dd = m.id_pairs[i].offset - m.id_pairs[i - 1].offset;
-    if (db != 0 || dd != 1) continue;  // only same-base vertical steps
+    if (dd != 1) continue;
     const int j = m.id_pairs[i].offset;
     if (j < 1 || j >= n_off) continue;
     const double dx = m.offset_points[j].x() - m.offset_points[j - 1].x();
@@ -450,7 +452,8 @@ void collapseCoincidentOffsetSteps(ReverseMatchPlan& m) {
 
   // old offset index -> new offset index (dropped ones fold onto their
   // surviving predecessor).
-  std::vector<int> remap(n_off, 0);
+  // +1: a closed plan ends with the wrap pair (N, n_off).
+  std::vector<int> remap(n_off + 1, 0);
   std::vector<SPoint2> new_pts;
   std::vector<bool> new_res;
   const bool have_res = m.offset_resampled.size() == m.offset_points.size();
@@ -464,6 +467,7 @@ void collapseCoincidentOffsetSteps(ReverseMatchPlan& m) {
       if (have_res) new_res.push_back(m.offset_resampled[j]);
     }
   }
+  remap[n_off] = next;
 
   // Re-index id_pairs; a folded pair becomes an exact duplicate of its
   // predecessor and is dropped to keep the staircase strictly stepping.
