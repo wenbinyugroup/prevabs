@@ -577,11 +577,9 @@ void readLineTypeArc(Baseline *line, const xml_node<> *p_xn_line, const xml_node
           side = -1;
         }
       }
-      if (k > 0) {
-        side = 1;
-      }
-      else if (k < 0) {
-        side = -1;
+      // A negative curvature bends the arc to the other side of the chord.
+      if (k < 0) {
+        side = -side;
         k = fabs(k);
         direction = -direction;
       }

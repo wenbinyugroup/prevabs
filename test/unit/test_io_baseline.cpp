@@ -5,6 +5,7 @@
 #include "PModelIO.hpp"
 #include "globalVariables.hpp"
 
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -184,4 +185,34 @@ TEST_CASE("readLineTypeArc: unrecognized configuration throws",
     Catch::Matchers::ContainsSubstring("arc_bad")
       && Catch::Matchers::ContainsSubstring("arc")
   );
+}
+// ---------------------------------------------------------------------------
+// readLineTypeArc: <side> is honoured for the start+end+radius form
+// ---------------------------------------------------------------------------
+
+TEST_CASE("readLineTypeArc: radius form honours <side>",
+          "[io][baseline][arc]") {
+  // Chord (0,0)->(1,0) with r = 1: the minor arc's sagitta is 1 - sqrt(0.75).
+  // right+ccw and left+cw are both the minor arc, bending to opposite sides.
+  const double sagitta = 1.0 - std::sqrt(0.75);
+  auto maxBulge = [](const std::string &side, const std::string &dir) {
+    PModel model;
+    model.addVertex(new PDCELVertex("s", 0, 0, 0));
+    model.addVertex(new PDCELVertex("e", 0, 1, 0));
+    Baseline line("a", "arc");
+    readArcXml(
+      "<baseline name=\"a\" type=\"arc\"><start>s</start><end>e</end>"
+      "<radius>1</radius><side>" + side + "</side><direction>" + dir
+      + "</direction><discrete by=\"number\">8</discrete></baseline>",
+      line, model);
+    double zmax = 0.0;
+    for (auto *v : line.vertices())
+      if (std::fabs(v->z()) > std::fabs(zmax)) zmax = v->z();
+    return zmax;
+  };
+  const double right = maxBulge("right", "ccw");
+  const double left = maxBulge("left", "cw");
+  CHECK(std::fabs(right) == Catch::Approx(sagitta).margin(1e-9));
+  CHECK(std::fabs(left) == Catch::Approx(sagitta).margin(1e-9));
+  CHECK(right * left < 0.0);
 }
