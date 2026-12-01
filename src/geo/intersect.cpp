@@ -350,7 +350,8 @@ int intersect(PGeoLineSegment *subject, PGeoLineSegment *tool,
  */
 PDCELHalfEdge *findCurveLoopIntersection(
   const std::vector<PDCELVertex *> &vertices, PDCELHalfEdgeLoop *hel,
-  int end, int &ls_i, double &u1, double &u2, const double &tol
+  int end, int &ls_i, double &u1, double &u2, const double &tol,
+  bool nearest_to_end
   ) {
 
     PLOG_DEBUG_AT(geo) << "in function: findCurveLoopIntersection";
@@ -364,6 +365,7 @@ PDCELHalfEdge *findCurveLoopIntersection(
   std::vector<double> c_us, t_us;  // curve parametric locations, tool parametric locations
   int j0;
   double tmp_c_u = 0.0, tmp_t_u;  // temporary parametric locations
+  bool have_inner = false;  // nearest_to_end: a hit on the curve was taken
 
   if (end == 0) {  // find the intersection at the beginning
     u1 = -INF;
@@ -433,7 +435,23 @@ PDCELHalfEdge *findCurveLoopIntersection(
             fabs(tmp_c_u) <= tol || (tmp_c_u > 0 && tmp_c_u < 1)
             || fabs(1 - tmp_c_u) <= tol;
 
-        if (end == 0) {
+        if (nearest_to_end) {
+          // A hit on the curve, closest to `end`; an extension hit beyond
+          // the end vertex only while no hit on the curve exists.
+          const int last = convertSizeTToInt(vertices.size()) - 2;
+          const bool closer = (end == 0)
+              ? (ls_i < ls_i_prev || (ls_i == ls_i_prev && tmp_c_u < u1))
+              : (ls_i > ls_i_prev || (ls_i == ls_i_prev && tmp_c_u > u1));
+          if (inner) {
+            update = !have_inner || closer;
+            if (update) have_inner = true;
+          } else if (!have_inner) {
+            update = (end == 0)
+                ? (ls_i == 0 && tmp_c_u < 0 && tmp_c_u > u1)
+                : (ls_i == last && tmp_c_u > 1 && tmp_c_u < u1);
+          }
+        }
+        else if (end == 0) {
           // Before the first vertex, or the innermost hit closest to the end
           if (ls_i == 0 && tmp_c_u < 0 && tmp_c_u > u1) {
             update = true;

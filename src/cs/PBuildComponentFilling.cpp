@@ -183,7 +183,7 @@ void PComponent::buildFilling(const BuilderConfig &bcfg) {
           // intersection; if internal vertices matter, this algorithm must be
           // upgraded to use the whole baseline rather than just the end span.
           tmp_vertices = {bl->vertices()[0], bl->vertices()[1]};
-          he = findCurveLoopIntersection(tmp_vertices, hel, 0, ls_i_tmp, u1_tmp, u2_tmp, TOLERANCE);
+          he = findCurveLoopIntersection(tmp_vertices, hel, 0, ls_i_tmp, u1_tmp, u2_tmp, TOLERANCE, true);
           if (he != nullptr) {
             if (
               (ls_i_tmp == 0 && u1_tmp < 0 && u1_tmp > u1_head)  // before the first vertex
@@ -202,7 +202,7 @@ void PComponent::buildFilling(const BuilderConfig &bcfg) {
           // participates in the intersection test.
           tmp_vertices.clear();
           tmp_vertices = {bl->vertices()[bl->vertices().size() - 2], bl->vertices()[bl->vertices().size() - 1]};
-          he = findCurveLoopIntersection(tmp_vertices, hel, 1, ls_i_tmp, u1_tmp, u2_tmp, TOLERANCE);
+          he = findCurveLoopIntersection(tmp_vertices, hel, 1, ls_i_tmp, u1_tmp, u2_tmp, TOLERANCE, true);
           if (he != nullptr) {
             if (
               ((ls_i_tmp == tmp_vertices.size() - 1) && u1_tmp > 1 && u1_tmp < u1_tail)  // after the first vertex

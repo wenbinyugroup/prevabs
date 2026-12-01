@@ -855,6 +855,9 @@ void PDCEL::addEdgesFromCurve(const std::vector<PDCELVertex *> &vertices) {
     return;
   }
   for (std::size_t i = 0; i < vertices.size() - 1; ++i) {
+    // A bound line shared by two fills is added again by the second one;
+    // a duplicate edge would leave two coincident Gmsh curves.
+    if (findHalfEdgeBetween(vertices[i], vertices[i + 1]) != nullptr) continue;
     addEdge(vertices[i], vertices[i + 1]);
   }
 }

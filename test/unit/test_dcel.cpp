@@ -1540,6 +1540,53 @@ TEST_CASE("findCurveLoopIntersection: contact at a loop vertex is not masked "
   CHECK(hit == P);
 }
 
+TEST_CASE("findCurveLoopIntersection: nearest_to_end picks the hit at its "
+          "own end when the curve spans the loop",
+          "[dcel][intersect][fill]") {
+  // Square loop 4x4; the line y = 2 from x = -1 to x = 5 crosses it at
+  // x = 0 (u = 1/6) and x = 4 (u = 5/6), like a fill bound line spanning a
+  // cell.
+  PDCEL dcel;
+  PDCELVertex *a = dcel.addVertex(new PDCELVertex(0, 0.0, 0.0));
+  PDCELVertex *b = dcel.addVertex(new PDCELVertex(0, 4.0, 0.0));
+  PDCELVertex *c = dcel.addVertex(new PDCELVertex(0, 4.0, 4.0));
+  PDCELVertex *d = dcel.addVertex(new PDCELVertex(0, 0.0, 4.0));
+  dcel.addEdge(a, b);
+  dcel.addEdge(b, c);
+  dcel.addEdge(c, d);
+  dcel.addEdge(d, a);
+  PDCELHalfEdgeLoop *hel =
+      dcel.addHalfEdgeLoop(dcel.findHalfEdgeBetween(a, b));
+  REQUIRE(hel != nullptr);
+
+  PDCELVertex p0(0, -1.0, 2.0);
+  PDCELVertex p1(0, 5.0, 2.0);
+  const std::vector<PDCELVertex *> line = {&p0, &p1};
+  int ls_i = -1;
+  double u1 = 0.0, u2 = 0.0;
+
+  // Default: the hit closest to the other end.
+  REQUIRE(findCurveLoopIntersection(line, hel, 0, ls_i, u1, u2, 1e-9));
+  CHECK(u1 == Catch::Approx(5.0 / 6.0));
+
+  REQUIRE(findCurveLoopIntersection(line, hel, 0, ls_i, u1, u2, 1e-9, true));
+  CHECK(u1 == Catch::Approx(1.0 / 6.0));
+  REQUIRE(findCurveLoopIntersection(line, hel, 1, ls_i, u1, u2, 1e-9, true));
+  CHECK(u1 == Catch::Approx(5.0 / 6.0));
+}
+
+TEST_CASE("addEdgesFromCurve: an existing edge is not added again",
+          "[dcel][fill]") {
+  // A bound line shared by two fills is added once per fill.
+  PDCEL dcel;
+  PDCELVertex *a = dcel.addVertex(new PDCELVertex(0, 0.0, 0.0));
+  PDCELVertex *b = dcel.addVertex(new PDCELVertex(0, 1.0, 0.0));
+  dcel.addEdgesFromCurve({a, b});
+  const std::size_t n = dcel.halfedges().size();
+  dcel.addEdgesFromCurve({a, b});
+  CHECK(dcel.halfedges().size() == n);
+}
+
 TEST_CASE("splitEdge: midpoint coincident with existing vertex uses canonical",
           "[dcel][splitEdge]") {
   PDCEL dcel;

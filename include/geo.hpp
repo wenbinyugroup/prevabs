@@ -185,12 +185,19 @@ int intersect(PGeoLineSegment *subject, PGeoLineSegment *tool,
  * @param u1        A reference to a double that will be updated with the parametric location of the intersection on the curve.
  * @param u2        A reference to a double that will be updated with the parametric location of the intersection on the half-edge.
  * @param tol       A constant reference to a double representing the tolerance for intersection calculations.
- * @param pmessage  A pointer to a Message object used for logging.
+ * @param nearest_to_end  Which hit on the curve to return. false (default):
+ *                  the one closest to the OTHER end — right when the curve
+ *                  only reaches this loop near `end` and may cross it twice
+ *                  there (a laminate face: base side, then offset side).
+ *                  true: the one closest to `end` — right when the curve may
+ *                  span the loop and cross it once near each end (a fill
+ *                  bound line across a cell).
  * @return          A pointer to the dcel::PDCELHalfEdge where the intersection was found, or nullptr if no intersection was found.
  */
 dcel::PDCELHalfEdge *findCurveLoopIntersection(
   const std::vector<dcel::PDCELVertex *> &, dcel::PDCELHalfEdgeLoop *,
-  int, int &, double &, double &, const double &);
+  int, int &, double &, double &, const double &,
+  bool nearest_to_end = false);
 
 Baseline *trimCurveAtLineSegment(
   Baseline *, PGeoLineSegment *, int, double &,
