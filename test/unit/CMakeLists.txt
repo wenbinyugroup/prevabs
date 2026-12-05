@@ -30,8 +30,9 @@ set(CPPTERMINAL_ENABLE_DOCS    OFF CACHE BOOL "" FORCE)
 add_subdirectory(${REPO_ROOT}/extern/cpp-terminal cpp-terminal-build)
 
 # ------------------------------------------------------------------
-# Clipper2 (FetchContent, pinned to release tag Clipper2_1.4.0)
-# Same configuration as the top-level CMakeLists.txt. Linked by
+# Clipper2 (FetchContent). Keep GIT_TAG identical to the top-level
+# CMakeLists.txt so unit tests run against the Clipper2 that ships
+# in prevabs. Linked by
 # test_dcel (offset.cpp now calls offsetWithClipper2 after Stage D)
 # and test_offset_clipper2. precision=8 ceiling — see
 # local/issue-20260515-clipper2-airfoil-a0.md §3.1.
@@ -44,7 +45,8 @@ set(CLIPPER2_USINGZ   OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
   clipper2
   GIT_REPOSITORY https://github.com/AngusJohnson/Clipper2.git
-  GIT_TAG        Clipper2_1.4.0
+  # Includes upstream's initialization fix for triangulation error code #1052.
+  GIT_TAG        6a36be1c8b28e06800f09121820fa188acf6ed13
   SOURCE_SUBDIR  CPP
 )
 FetchContent_MakeAvailable(clipper2)
