@@ -1,0 +1,3 @@
+# open: two back-to-back channels
+0 64
+90 36

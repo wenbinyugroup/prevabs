@@ -1,5 +1,6 @@
 #include "dcel/PDCELFace.hpp"
 
+#include "CurveFrameLookup.hpp"
 #include "Material.hpp"
 #include "PArea.hpp"
 #include "dcel/PDCELHalfEdge.hpp"
@@ -174,6 +175,11 @@ PDCELHalfEdge *PDCELFace::getInnerHalfEdgeWithTarget(PDCELVertex *v) {
   }
 
   return nullptr;
+}
+
+double PDCELFace::theta1At(const SPoint2 &p) {
+  if (_frame_curve == nullptr) return _theta1;
+  return calcTheta1Fromy2(_frame_curve->yAxisAt(p, /*split_corners*/ true));
 }
 
 double PDCELFace::calcTheta1Fromy2(SVector3 v, bool deg) {

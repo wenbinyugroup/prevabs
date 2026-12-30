@@ -103,7 +103,7 @@ int PModel::writeSG(std::string fn, const WriterConfig &wcfg) {
   std::vector<std::vector<int>> face_elem_types;
   std::vector<std::vector<std::vector<size_t>>> face_elem_tags, face_elem_node_tags;
   std::vector<size_t> face_prop_tags;
-  std::vector<double> face_local_orients;
+  std::vector<std::vector<double>> face_elem_theta1;
 
   for (auto f : _dcel->faces()) {
     auto it_ft = _gmsh_face_tags.find(f);
@@ -125,7 +125,7 @@ int PModel::writeSG(std::string fn, const WriterConfig &wcfg) {
       face_elem_node_tags.push_back(elem_type_node_tags);
 
       face_prop_tags.push_back(f->layertype()->id());
-      face_local_orients.push_back(f->theta1());
+      face_elem_theta1.push_back(getElementTheta1(f, elem_types));
     }
   }
 
@@ -147,7 +147,7 @@ int PModel::writeSG(std::string fn, const WriterConfig &wcfg) {
   writeElements(
     fsg,
     face_elem_types, face_elem_tags, face_elem_node_tags,
-    face_prop_tags, face_local_orients);
+    face_prop_tags, face_elem_theta1);
 
   // Write layer types and materials
   writer->writeMaterials(fsg, this);

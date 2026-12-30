@@ -29,8 +29,10 @@ CurveFrameLookup::CurveFrameLookup(const std::vector<SPoint2>& vertices,
   _seg_count = closed ? n : n - 1;
 }
 
-CurveFrameLookup::Hit CurveFrameLookup::nearest(const SPoint2& q) const {
+CurveFrameLookup::Hit CurveFrameLookup::nearest(
+    const SPoint2& q, bool split_corners) const {
   Hit best{-1, 0.0, std::numeric_limits<double>::infinity()};
+  double best_over = 0.0;  // how far q projects past the end of `best`
 
   for (int i = 0; i < _seg_count; ++i) {
     SPoint2 a, b;
@@ -53,8 +55,10 @@ CurveFrameLookup::Hit CurveFrameLookup::nearest(const SPoint2& q) const {
     const double qx = q.x() - a.x();
     const double qy = q.y() - a.y();
     double u = (qx * dx + qy * dy) / len2;
+    const double u_raw = u;
     if (u < 0.0) u = 0.0;
     if (u > 1.0) u = 1.0;
+    const double over = std::fabs(u_raw - u) * std::sqrt(len2);
 
     const double fx = a.x() + u * dx;
     const double fy = a.y() + u * dy;
@@ -62,8 +66,14 @@ CurveFrameLookup::Hit CurveFrameLookup::nearest(const SPoint2& q) const {
     const double ry = q.y() - fy;
     const double d = std::sqrt(rx * rx + ry * ry);
 
-    if (d < best.dist) {
+    // On the convex side of a corner both segments have their foot on the
+    // shared vertex, so the distances tie; the smaller overshoot then divides
+    // the corner along its miter line.
+    const bool tie = split_corners && over != best_over
+                     && std::fabs(d - best.dist) <= 1e-12 * (1.0 + d);
+    if (tie ? over < best_over : d < best.dist) {
       best = {i, u, d};
+      best_over = over;
     }
   }
 
@@ -85,7 +95,8 @@ SVector3 CurveFrameLookup::tangentAt(int seg_index, double /*u*/) const {
   return SVector3(0.0, dy / n, dz / n);
 }
 
-SVector3 CurveFrameLookup::yAxisAt(const SPoint2& q) const {
-  const Hit h = nearest(q);
+SVector3 CurveFrameLookup::yAxisAt(
+    const SPoint2& q, bool split_corners) const {
+  const Hit h = nearest(q, split_corners);
   return tangentAt(h.seg_index, h.u);
 }

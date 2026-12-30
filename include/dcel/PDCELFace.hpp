@@ -7,6 +7,7 @@
 #include "geo_types.hpp"
 
 #include <cmath>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,7 @@
 class Material;
 class LayerType;
 class PArea;
+class CurveFrameLookup;
 
 namespace dcel {
 
@@ -41,6 +43,9 @@ private:
   double _theta3, _theta1;
   LayerType *_layertype;
   SVector3 _y1{1, 0, 0}, _y2{0, 1, 0};
+  // Set when one face follows a whole baseline (single-layer segment), so
+  // theta1 varies inside the face. Null: theta1 is uniform (_theta1).
+  std::shared_ptr<const CurveFrameLookup> _frame_curve;
 
   // True for bounded (real) faces; false for the unbounded background face.
   bool _is_bounded;
@@ -61,6 +66,8 @@ public:
   Material *material() { return _material; }
   double theta3() { return _theta3; }
   double theta1() { return _theta1; }
+  /// theta1 (deg) at point p = (y, z) of the face.
+  double theta1At(const SPoint2 &p);
   LayerType *layertype() { return _layertype; }
   bool isBlank() { return _material == nullptr ? true : false; }
 
@@ -84,6 +91,9 @@ public:
   void setMaterial(Material *material) { _material = material; }
   void setTheta1(double theta1) { _theta1 = theta1; }
   void setTheta3(double theta3) { _theta3 = theta3; }
+  void setFrameCurve(std::shared_ptr<const CurveFrameLookup> curve) {
+    _frame_curve = curve;
+  }
 
   void setLocaly1(SVector3 v) { _y1 = v; }
   void setLocaly2(SVector3 v) { _y2 = v; }
