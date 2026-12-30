@@ -2,7 +2,7 @@
 
 ## Version 2.2
 
-- 2.2.1 (unreleased)
+- 2.2.1 (2026/12)
   - **Fix**
     - **Laminate**: Fixed wrong material orientation (`theta1`) in a segment whose layup reduces to a single layer (all plies share one lamina and angle, e.g. `15:6`) and whose baseline bends or curves. Every element of such a segment got the same `theta1`, without any warning, so the stiffness of sections with anisotropic plies was wrong. Affects 2.1.0 through 2.2.0 (2.0 is correct): **recompute affected sections**. The mesh does not change, and neither do segments with two or more layers or the mass matrix.
 
