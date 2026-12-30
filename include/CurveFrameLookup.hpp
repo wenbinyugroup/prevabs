@@ -34,7 +34,9 @@ class CurveFrameLookup {
   CurveFrameLookup(const std::vector<SPoint2>& vertices, bool closed);
 
   // Nearest segment / foot parameter / distance to query point q.
-  Hit nearest(const SPoint2& q) const;
+  // The region beyond a convex corner is equidistant to both segments: it goes
+  // to the first one, or with `split_corners` is divided along the miter line.
+  Hit nearest(const SPoint2& q, bool split_corners = false) const;
 
   // Unit tangent at parameter u on segment seg_index, returned as
   // SVector3(0, dy, dz) where (dy, dz) is the 2-D segment direction.
@@ -43,7 +45,7 @@ class CurveFrameLookup {
   // Convenience: returns the unit tangent at the foot of perpendicular
   // from q.  When the foot lies on a vertex shared by two segments, the
   // tangent of the segment selected by `nearest()` is returned.
-  SVector3 yAxisAt(const SPoint2& q) const;
+  SVector3 yAxisAt(const SPoint2& q, bool split_corners = false) const;
 
   // Number of segments stored (N-1 for open, N for closed).
   int segmentCount() const { return _seg_count; }

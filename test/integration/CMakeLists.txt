@@ -49,6 +49,23 @@ function(register_tests dir_name)
                 LABELS  "${dir_name}"
                 ENVIRONMENT "PREVABS_SEGMENT_PATH=1"
             )
+            # Optional check of the element orientations in <case>.sg.
+            if(EXISTS "${test_dir}/${base}.theta1.txt")
+                add_test(
+                    NAME "${dir_name}/${base}.theta1"
+                    COMMAND "${CMAKE_COMMAND}"
+                        -DTEST_DIR:PATH=${test_dir}
+                        -DCASE_NAME=${base}
+                        -P "${CMAKE_SOURCE_DIR}/CheckTheta1.cmake"
+                )
+                set_tests_properties("${dir_name}/${base}" PROPERTIES
+                    FIXTURES_SETUP "${dir_name}/${base}.sg")
+                set_tests_properties("${dir_name}/${base}.theta1" PROPERTIES
+                    FIXTURES_REQUIRED "${dir_name}/${base}.sg"
+                    TIMEOUT 15
+                    LABELS "${dir_name}"
+                )
+            endif()
             message(STATUS "  registered: ${dir_name}/${base}")
         endif()
     endforeach()

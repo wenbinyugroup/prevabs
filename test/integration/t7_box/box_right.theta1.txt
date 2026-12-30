@@ -1,0 +1,3 @@
+# closed: two horizontal and two vertical walls
+0 50
+90 50

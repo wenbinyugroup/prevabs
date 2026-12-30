@@ -1,0 +1,3 @@
+# open: two flanges and a web
+0 61
+90 39

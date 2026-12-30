@@ -303,6 +303,10 @@ public:
     std::vector<std::vector<size_t>> &,
     int, int
     );
+  /// theta1 (deg) of every element of a meshed face, flattened over
+  /// `elem_types` in the order returned by getElements().
+  std::vector<double> getElementTheta1(
+    dcel::PDCELFace *, const std::vector<int> &elem_types);
 
   // Delegating to sub-repositories
   std::vector<dcel::PDCELVertex *> &vertices()  { return _geo_repo.vertices(); }
@@ -481,7 +485,7 @@ public:
     const std::vector<std::vector<std::vector<size_t>>> &,
     const std::vector<std::vector<std::vector<size_t>>> &,
     const std::vector<size_t> &,
-    const std::vector<double> &
+    const std::vector<std::vector<double>> &
     );
 
   void writeElementsVABS(
@@ -490,7 +494,7 @@ public:
     const std::vector<std::vector<std::vector<size_t>>> &,
     const std::vector<std::vector<std::vector<size_t>>> &,
     const std::vector<size_t> &,
-    const std::vector<double> &
+    const std::vector<std::vector<double>> &
     );
 
   void writeElementsSC(FILE *);

@@ -30,6 +30,7 @@
 #include <iostream>
 #include <limits>
 #include <list>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -719,10 +720,13 @@ double faceCentroidDistanceToCurveForLayered(
   return footDistToPolylineSeg(centroid, curve.points, closed);
 }
 
+// `whole_segment`: the face spans the full baseline instead of one cell of it,
+// so theta1 is looked up per element rather than once at the face centroid.
 void applyLayeredFaceFrame(
     PDCELFace *face, Baseline *base_curve, bool closed,
     const std::string& e1, const std::string& e2,
-    const SVector3& layup_y2, const BuilderConfig& bcfg) {
+    const SVector3& layup_y2, const BuilderConfig& bcfg,
+    bool whole_segment = false) {
   if (face == nullptr) return;
 
   if (e2 == "layup") {
@@ -751,8 +755,8 @@ void applyLayeredFaceFrame(
 
   SPoint2 centroid;
   if (!computeFaceCentroid2DForLayered(face, centroid)) return;
-  CurveFrameLookup lookup(poly, closed);
-  const SVector3 tangent = lookup.yAxisAt(centroid);
+  const auto lookup = std::make_shared<const CurveFrameLookup>(poly, closed);
+  const SVector3 tangent = lookup->yAxisAt(centroid);
   if (e1_baseline) {
     face->setLocaly1(tangent);
   }
@@ -760,6 +764,7 @@ void applyLayeredFaceFrame(
     face->setLocaly2(tangent);
     if (bcfg.tool == AnalysisTool::VABS) {
       face->setTheta1(face->calcTheta1Fromy2(tangent));
+      if (whole_segment) face->setFrameCurve(lookup);
     }
   }
 }
@@ -1781,7 +1786,8 @@ bool Segment::buildLayeredOffsetAreas(const BuilderConfig &bcfg) {
 
   // Single layer: no internal boundaries to split, so the existing face IS the
   // one and only layer face. Assign properties directly — this is a SUCCESS
-  // path, not a fallback, and it never touches the DCEL topology.
+  // path, not a fallback, and it never touches the DCEL topology. The face
+  // follows the whole baseline, so its theta1 is resolved per element.
   if (n_layers == 1) {
     Layer layer = layers.front();
     _layered_faces.push_back(_face);
@@ -1797,7 +1803,8 @@ bool Segment::buildLayeredOffsetAreas(const BuilderConfig &bcfg) {
         averageLayupVector(base_curve, shell_curve, 0, layup_last);
     applyLayeredFaceFrame(
         _face, _curve_base, is_closed,
-        _mat_orient_e1, _mat_orient_e2, layup_y2, bcfg);
+        _mat_orient_e1, _mat_orient_e2, layup_y2, bcfg,
+        /*whole_segment*/ true);
     _state = LifecycleState::AreasBuilt;
     prevabs::debug::segmentTracePush(
         "layered: n_layers==1 -> single face (SUCCESS)");

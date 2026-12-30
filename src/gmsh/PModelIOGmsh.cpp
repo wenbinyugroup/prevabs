@@ -53,6 +53,28 @@ void PModel::getElements(
 
 
 
+std::vector<double> PModel::getElementTheta1(
+  dcel::PDCELFace *face, const std::vector<int> &elem_types
+  ) {
+
+  std::vector<double> theta1;
+  const int tag = _gmsh_face_tags.at(face);
+
+  for (int elem_type : elem_types) {
+    std::vector<double> centers;  // x, y, z of each element
+    gmsh::model::mesh::getBarycenters(elem_type, tag, false, true, centers);
+    for (std::size_t i = 0; i + 2 < centers.size(); i += 3) {
+      theta1.push_back(face->theta1At(SPoint2(centers[i + 1], centers[i + 2])));
+    }
+  }
+
+  return theta1;
+
+}
+
+
+
+
 void PModel::writeNodes(
   FILE *file,
   const std::vector<size_t> &node_tags,
@@ -129,7 +151,7 @@ void PModel::writeElements(
   const std::vector<std::vector<std::vector<size_t>>> &face_elem_tags,
   const std::vector<std::vector<std::vector<size_t>>> &face_elem_node_tags,
   const std::vector<size_t> &face_prop_tags,
-  const std::vector<double> &face_local_orients
+  const std::vector<std::vector<double>> &face_elem_theta1
   ) {
 
     PLOG(info) << "writing elements";
@@ -138,7 +160,7 @@ void PModel::writeElements(
     writeElementsVABS(
       file,
       face_elem_types, face_elem_tags, face_elem_node_tags,
-      face_prop_tags, face_local_orients
+      face_prop_tags, face_elem_theta1
       );
   }
 
@@ -157,7 +179,7 @@ void PModel::writeElementsVABS(
   const std::vector<std::vector<std::vector<size_t>>> &face_elem_tags,
   const std::vector<std::vector<std::vector<size_t>>> &face_elem_node_tags,
   const std::vector<size_t> &face_prop_tags,
-  const std::vector<double> &face_local_orients
+  const std::vector<std::vector<double>> &face_elem_theta1
   ) {
 
 
@@ -217,7 +239,7 @@ void PModel::writeElementsVABS(
         PLOG_DEBUG_AT(geo) << "  face " + std::to_string(_face_i);
 
     auto face_prop_tag = face_prop_tags[_face_i];
-    auto face_local_orient = face_local_orients[_face_i];
+    std::size_t elem_i = 0;  // index over all element types of the face
 
     // For each element type of the face
     for (auto _elem_type_i = 0; _elem_type_i < face_elem_types[_face_i].size(); ++_elem_type_i) {
@@ -236,7 +258,7 @@ void PModel::writeElementsVABS(
 
         fprintf(
           file, "%8zd%8zd%16e\n",
-          _etag, face_prop_tag, face_local_orient
+          _etag, face_prop_tag, face_elem_theta1[_face_i][elem_i++]
         );
 
       }
@@ -467,10 +489,9 @@ void PModel::writeGmshTheta1View(const std::string &fn_msh) {
   //   * theta1 (degrees), a scalar shown as a contour plot;
   //   * y2, the local coordinate system's second axis as a vector, computed
   //     from theta1 as (0, cos theta1, sin theta1), shown as arrows.
-  // theta1 is a per-face property (the local ply orientation written to the
-  // VABS SG file, see writeSG); every element in a face inherits its face's
-  // value. Exposing both lets the user see the orientation field directly in
-  // the .msh output.
+  // theta1 is the same per-element value as in the VABS SG file (see writeSG).
+  // Exposing both lets the user see the orientation field directly in the
+  // .msh output.
   std::vector<std::size_t> elem_tags;
   std::vector<double> theta1_vals;   // 1 scalar per element
   std::vector<double> y2_vals;       // 3 components per element
@@ -483,12 +504,14 @@ void PModel::writeGmshTheta1View(const std::string &fn_msh) {
     std::vector<std::vector<std::size_t>> etype_tags, etype_node_tags;
     getElements(elem_types, etype_tags, etype_node_tags, 2, it_ft->second);
 
-    double theta1 = f->theta1();
-    double theta1_rad = deg2rad(theta1);
-    double y2y = std::cos(theta1_rad);
-    double y2z = std::sin(theta1_rad);
+    const std::vector<double> face_theta1 = getElementTheta1(f, elem_types);
+    std::size_t elem_i = 0;
     for (const auto &tags : etype_tags) {
       for (auto t : tags) {
+        const double theta1 = face_theta1[elem_i++];
+        const double theta1_rad = deg2rad(theta1);
+        const double y2y = std::cos(theta1_rad);
+        const double y2z = std::sin(theta1_rad);
         elem_tags.push_back(t);
         theta1_vals.push_back(theta1);
         y2_vals.push_back(0.0);

@@ -313,8 +313,11 @@ void PModel::recordInterface(PDCELHalfEdge *he) {
 
         int mid_f1 = he->face()->material()->id();
         int mid_f2 = he->twin()->face()->material()->id();
-        double theta1_f1 = he->face()->theta1();
-        double theta1_f2 = he->twin()->face()->theta1();
+        const SPoint2 mid(
+            0.5 * (he->source()->y() + he->target()->y()),
+            0.5 * (he->source()->z() + he->target()->z()));
+        double theta1_f1 = he->face()->theta1At(mid);
+        double theta1_f2 = he->twin()->face()->theta1At(mid);
         double theta3_f1 = he->face()->theta3();
         double theta3_f2 = he->twin()->face()->theta3();
 

@@ -9,3 +9,4 @@ main
 
 support
 - materials.xml
+- channel.theta1.txt

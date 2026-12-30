@@ -26,6 +26,22 @@ bool isParallel(const SVector3& a, const SVector3& b, double tol = 1e-9) {
 }  // namespace
 
 
+TEST_CASE("CurveFrameLookup: split_corners divides a convex corner at the miter",
+          "[frame][lookup][corner]") {
+  // Corner at (1,1); the region beyond it (y > 1, z > 1) ties in distance.
+  std::vector<SPoint2> v = {
+      SPoint2(0.0, 1.0), SPoint2(1.0, 1.0), SPoint2(1.0, 0.0) };
+  CurveFrameLookup lookup(v, /*closed*/ false);
+
+  CHECK(lookup.nearest(SPoint2(1.1, 1.3), true).seg_index == 0);
+  CHECK(lookup.nearest(SPoint2(1.3, 1.1), true).seg_index == 1);
+  // Away from the corner the option changes nothing.
+  CHECK(lookup.nearest(SPoint2(0.5, 1.2), true).seg_index == 0);
+  CHECK(lookup.nearest(SPoint2(1.2, 0.5), true).seg_index == 1);
+  // Default: the tie goes to the first segment.
+  CHECK(lookup.nearest(SPoint2(1.3, 1.1)).seg_index == 0);
+}
+
 // ===================================================================
 // Trivial: straight segment
 // ===================================================================
